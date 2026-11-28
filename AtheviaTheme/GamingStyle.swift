@@ -6,29 +6,37 @@ import SwiftUI
 ///
 /// Classic never reads these values.
 enum GamingStyle {
-    // MARK: Primary button (the lime call to action)
-    static let primaryButtonCornerRadius: CGFloat = 18
-    static let primaryButtonVerticalPadding: CGFloat = 16
-    static let primaryButtonFontSize: CGFloat = 17
-    static let primaryButtonFontWeight: Font.Weight = .black
-    /// Height of the solid "3D" edge under the button. It flattens when pressed.
-    static let primaryButtonDepth: CGFloat = 4
+    // MARK: Primary button (the accent call to action)
+    static let primaryButtonCornerRadius: CGFloat = 14
+    static let primaryButtonVerticalPadding: CGFloat = 15
+    static let primaryButtonFontSize: CGFloat = 16
+    static let primaryButtonFontWeight: Font.Weight = .semibold
+    /// Height of a solid edge under the button, flattened when pressed. 0 turns it off.
+    static let primaryButtonDepth: CGFloat = 0
     /// How dark the edge is compared with the button: 0 is black, 1 is the button colour.
     static let primaryButtonEdgeBrightness: Double = 0.65
 
     // MARK: Secondary button
-    static let secondaryButtonCornerRadius: CGFloat = 18
-    static let secondaryButtonBorderWidth: CGFloat = 1.5
-    static let secondaryButtonFontWeight: Font.Weight = .heavy
+    static let secondaryButtonCornerRadius: CGFloat = 14
+    static let secondaryButtonBorderWidth: CGFloat = 1
+    static let secondaryButtonFontWeight: Font.Weight = .medium
 
     // MARK: Cards
-    static let cardCornerRadius: CGFloat = 20
-    static let heroCardCornerRadius: CGFloat = 22
-    static let cardBorderWidth: CGFloat = 1.5
+    static let cardCornerRadius: CGFloat = 16
+    static let heroCardCornerRadius: CGFloat = 18
+    static let cardBorderWidth: CGFloat = 1
+
+    // MARK: Type
+    /// Design of everyday Gaming text. `.default` is SF Pro.
+    static let textDesign: Font.Design = .default
+    /// Design of headings and hero numbers. `.serif` is New York.
+    static let headingDesign: Font.Design = .serif
+    /// Weight used for emphasised figures such as XP and level numbers.
+    static let emphasisWeight: Font.Weight = .semibold
 
     // MARK: Choice chips
     /// Chips are pill-shaped in Gaming.
-    static let chipFontWeight: Font.Weight = .heavy
+    static let chipFontWeight: Font.Weight = .medium
 }
 
 extension GamingPalette {

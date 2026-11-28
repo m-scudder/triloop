@@ -62,7 +62,7 @@ struct PrimaryActionButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed && isEnabled
         let shape = RoundedRectangle(cornerRadius: GamingStyle.primaryButtonCornerRadius, style: .continuous)
         return configuration.label
-            .font(.system(size: GamingStyle.primaryButtonFontSize, weight: GamingStyle.primaryButtonFontWeight, design: .rounded))
+            .font(.system(size: GamingStyle.primaryButtonFontSize, weight: GamingStyle.primaryButtonFontWeight, design: GamingStyle.textDesign))
             .frame(maxWidth: .infinity)
             .padding(.vertical, GamingStyle.primaryButtonVerticalPadding)
             .foregroundStyle(theme.palette.color(.onAccent))
@@ -99,7 +99,7 @@ struct SecondaryActionButtonStyle: ButtonStyle {
         let radius: CGFloat = theme.isGaming ? GamingStyle.secondaryButtonCornerRadius : 12
         return configuration.label
             .font(theme.isGaming
-                ? .system(size: GamingStyle.primaryButtonFontSize - 1, weight: GamingStyle.secondaryButtonFontWeight, design: .rounded)
+                ? .system(size: GamingStyle.primaryButtonFontSize - 1, weight: GamingStyle.secondaryButtonFontWeight, design: GamingStyle.textDesign)
                 : .subheadline.weight(.medium))
             .foregroundStyle(theme.isGaming ? theme.palette.color(.secondaryText) : Color.primary)
             .padding(.horizontal, 14)

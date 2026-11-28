@@ -4,7 +4,7 @@ import WatchKit
 @main
 struct AtheviaWatchApp: App {
     @AppStorage(AtheviaTheme.preferenceKey) private var gamingThemeEnabled = false
-    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.neon.rawValue
+    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.defaultPalette.rawValue
     @WKApplicationDelegateAdaptor(AtheviaWatchApplicationDelegate.self)
     private var appDelegate
 

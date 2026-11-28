@@ -35,7 +35,9 @@ struct TodayWorkoutView: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(workout.title)
-                        .font(.largeTitle.weight(.semibold))
+                        .font(theme.isGaming
+                            ? .system(.title, design: GamingStyle.headingDesign, weight: .semibold)
+                            : .largeTitle.weight(.semibold))
                         .lineLimit(2)
 
                     if let target = WorkoutSummaryText.make(for: workout) {

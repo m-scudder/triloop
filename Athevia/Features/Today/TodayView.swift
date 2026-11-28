@@ -23,6 +23,7 @@ struct TodayView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.atheviaTheme) private var theme
+    @AppStorage(GameLayerMode.preferenceKey) private var gameLayerMode = GameLayerMode.default.rawValue
     @Environment(\.modelContext) private var modelContext
 
     private let scheduler = WorkoutKitScheduler()
@@ -31,10 +32,81 @@ struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if let plan = plans.currentPlan() {
+                    if isGamingHome {
+                        gamingHeader
+                    } else if let plan = plans.currentPlan() {
                         WeeklyPlanOverviewView(plan: plan, game: GameStateBuilder.state(plans: plans))
                     }
 
+                    if !isGamingHome {
+                        racePlanLink
+                    }
+
+                    if let pending = pendingCheckIn {
+                        if checkInLeads {
+                            checkInCard(pending)
+                        } else {
+                            checkInPrompt(pending)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 16) {
+                        SectionEyebrow(text: eyebrow)
+                        if theme.isGaming, case .upcoming = presentation.state {
+                            Card(padding: 16, gamingRole: .hero) { primary }
+                        } else {
+                            primary
+                        }
+                    }
+                    GameSideQuestsCard(quests: sideQuests)
+
+                    if isGamingHome {
+                        if let plan = plans.currentPlan() {
+                            WeeklyPlanOverviewView(plan: plan)
+                        }
+                        racePlanLink
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .atheviaScreen()
+            .navigationTitle(TrainingFormatter.shortDate(.now))
+            .navigationBarTitleDisplayMode(.inline)
+            .analyticsScreen(.home)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { profileButton }
+            }
+            .overlay(alignment: .bottom) { toast }
+            .animation(.default, value: scheduleMessage)
+            .sheet(item: $feedbackWorkout) { FeedbackSheet(workout: $0) }
+            .sheet(item: $sharingWorkout) { WorkoutShareView(workout: $0) }
+            .sheet(item: $checkInWorkout) { RecoveryCheckInSheet(workout: $0) }
+            .task(id: scenePhase) { await refresh() }
+            .onAppear { Task { await syncWatchState() } }
+        }
+        .atheviaScreen()
+    }
+
+    /// Gaming opens Home with the player's level and week, then the quest.
+    private var isGamingHome: Bool {
+        theme.isGaming && GameLayerMode.resolve(gameLayerMode).showsGame
+    }
+
+    private var gamingHeader: some View {
+        let game = GameStateBuilder.state(plans: plans)
+        return VStack(alignment: .leading, spacing: 16) {
+            GameLevelRow(state: game, mode: GameLayerMode.resolve(gameLayerMode))
+            if let week = game.currentWeek {
+                GameWeekDayStrip(days: week.days)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var racePlanLink: some View {
                     if let setup = profiles.first?.setup,
                        let event = setup.objective.event,
                        let eventDate = event.eventDate {
@@ -88,46 +160,6 @@ struct TodayView: View {
                         }
                         .buttonStyle(.plain)
                     }
-
-                    if let pending = pendingCheckIn {
-                        if checkInLeads {
-                            checkInCard(pending)
-                        } else {
-                            checkInPrompt(pending)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 16) {
-                        SectionEyebrow(text: eyebrow)
-                        if theme.isGaming, case .upcoming = presentation.state {
-                            Card(padding: 16, gamingRole: .hero) { primary }
-                        } else {
-                            primary
-                        }
-                    }
-                    GameSideQuestsCard(quests: sideQuests)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .atheviaScreen()
-            .navigationTitle(TrainingFormatter.shortDate(.now))
-            .navigationBarTitleDisplayMode(.inline)
-            .analyticsScreen(.home)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { profileButton }
-            }
-            .overlay(alignment: .bottom) { toast }
-            .animation(.default, value: scheduleMessage)
-            .sheet(item: $feedbackWorkout) { FeedbackSheet(workout: $0) }
-            .sheet(item: $sharingWorkout) { WorkoutShareView(workout: $0) }
-            .sheet(item: $checkInWorkout) { RecoveryCheckInSheet(workout: $0) }
-            .task(id: scenePhase) { await refresh() }
-            .onAppear { Task { await syncWatchState() } }
-        }
-        .atheviaScreen()
     }
 
     @ViewBuilder

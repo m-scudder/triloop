@@ -8,7 +8,7 @@ import SwiftUI
 /// the engine sees here is identical to a real report.
 struct DeveloperToolsView: View {
     @AppStorage(AtheviaTheme.preferenceKey) private var gamingThemeEnabled = false
-    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.neon.rawValue
+    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.defaultPalette.rawValue
     @AppStorage(GameLayerMode.preferenceKey) private var gameLayerMode = GameLayerMode.default.rawValue
 
     @Environment(\.modelContext) private var modelContext
@@ -549,7 +549,7 @@ struct DeveloperToolsView: View {
 
 private struct ThemeColorsView: View {
     @Environment(\.atheviaTheme) private var theme
-    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.neon.rawValue
+    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.defaultPalette.rawValue
 
     var body: some View {
         List {

@@ -20,7 +20,7 @@ struct AtheviaThemeTests {
         let suite = "AtheviaPaletteTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        #expect(GamingPalette.stored(in: defaults) == .neon)
+        #expect(GamingPalette.stored(in: defaults) == .defaultPalette)
         defaults.set(true, forKey: AtheviaTheme.preferenceKey)
         for palette in GamingPalette.allCases {
             defaults.set(palette.rawValue, forKey: GamingPalette.preferenceKey)
@@ -28,8 +28,8 @@ struct AtheviaThemeTests {
             #expect(AtheviaTheme.stored(in: reopened).palette == palette)
         }
         defaults.set("future-palette", forKey: GamingPalette.preferenceKey)
-        #expect(GamingPalette.stored(in: defaults) == .neon)
-        #expect(GamingPalette.resolve(nil) == .neon)
+        #expect(GamingPalette.stored(in: defaults) == .defaultPalette)
+        #expect(GamingPalette.resolve(nil) == .defaultPalette)
     }
 
     @Test func watchPayloadPreservesTrainingAndSupportsOlderDevices() throws {

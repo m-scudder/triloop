@@ -26,7 +26,7 @@ struct RootView: View {
     @State private var isErasingLocalData = false
     @AppStorage("automaticallyImportWorkouts") private var automaticallyImport = true
     @AppStorage(AtheviaTheme.preferenceKey) private var gamingThemeEnabled = false
-    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.neon.rawValue
+    @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.defaultPalette.rawValue
     @AppStorage("automaticallyScheduleWorkouts") private var automaticallySchedule = true
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext

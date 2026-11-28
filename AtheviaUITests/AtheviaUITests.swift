@@ -266,7 +266,7 @@ final class AtheviaUITests: XCTestCase {
         let colors = app.buttons["settings.themeColors"]
         reveal(colors, in: app)
         colors.tap()
-        for id in ["neon", "ember", "aurora", "midnight", "rose", "cobalt", "graphite", "ocean"] {
+        for id in ["nightInk", "neon", "ember", "aurora", "midnight", "rose", "cobalt", "graphite", "ocean"] {
             let option = app.buttons["settings.palette.\(id)"]
             reveal(option, in: app)
             XCTAssertTrue(option.waitForExistence(timeout: 5))
@@ -294,7 +294,7 @@ final class AtheviaUITests: XCTestCase {
         let savedPalette = app.buttons["settings.palette.ocean"]
         reveal(savedPalette, in: app)
         XCTAssertEqual(savedPalette.value as? String, "Selected")
-        let originalPalette = app.buttons["settings.palette.neon"]
+        let originalPalette = app.buttons["settings.palette.nightInk"]
         reveal(originalPalette, in: app)
         originalPalette.tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()

@@ -10,7 +10,7 @@ struct AtheviaTheme: Equatable, Sendable {
 
     static let preferenceKey = "athevia.gamingThemeEnabled.v1"
 
-    init(gamingEnabled: Bool, palette: GamingPalette = .neon) {
+    init(gamingEnabled: Bool, palette: GamingPalette = .defaultPalette) {
         // Preview-only until the palette is ready for public release.
         #if DEBUG
         isGaming = gamingEnabled
@@ -33,18 +33,22 @@ struct AtheviaTheme: Equatable, Sendable {
 /// Edit ONLY this palette to change Gaming colours across iPhone, Watch and
 /// Live Activities. Classic colours remain at their original call sites.
 enum GamingPalette: String, CaseIterable, Identifiable, Sendable {
-    case neon, ocean, ember, aurora, midnight, rose, cobalt, graphite
+    case nightInk, neon, ocean, ember, aurora, midnight, rose, cobalt, graphite
+
+    /// The palette new installs start with. Change it here to switch the default.
+    static let defaultPalette = GamingPalette.nightInk
 
     static let preferenceKey = "athevia.gamingPalette.v1"
     var id: String { rawValue }
     static func resolve(_ rawValue: String?) -> Self {
-        rawValue.flatMap(Self.init(rawValue:)) ?? .neon
+        rawValue.flatMap(Self.init(rawValue:)) ?? defaultPalette
     }
     static func stored(in defaults: UserDefaults = .standard) -> Self {
         resolve(defaults.string(forKey: preferenceKey))
     }
     var name: String {
         switch self {
+        case .nightInk: "Night Ink"
         case .neon: "Neon Arcade"
         case .ocean: "Ocean Quest"
         case .ember: "Ember Arena"
@@ -57,6 +61,7 @@ enum GamingPalette: String, CaseIterable, Identifiable, Sendable {
     }
     var summary: String {
         switch self {
+        case .nightInk: "Navy · Champagne · Cream"
         case .neon: "Violet · Lime · Cyan"
         case .ocean: "Navy · Aqua · Gold"
         case .ember: "Burgundy · Peach · Gold"
@@ -79,6 +84,7 @@ enum GamingPalette: String, CaseIterable, Identifiable, Sendable {
         // All preset values live here; sport and status colours stay consistent.
         let surfaces: [UInt32]
         switch self {
+        case .nightInk: surfaces = [0x0C1124, 0x141A33, 0x222A47, 0x3A4470, 0x1A2244, 0x131936, 0xE3C48E, 0x1D1608, 0xC9CFDA]
         case .neon: surfaces = [0x160A2D, 0x281245, 0x43216D, 0x8952B6, 0x6B21B0, 0x3B176C, 0xC4FF47, 0x182A04, 0x4FE5FF]
         case .ocean: surfaces = [0x071726, 0x102C42, 0x1B4058, 0x437C96, 0x125477, 0x102C42, 0x65F4E0, 0x042E2A, 0xFFD568]
         case .ember: surfaces = [0x210D19, 0x361827, 0x512636, 0xA75E73, 0x762B43, 0x361827, 0xFFBA87, 0x361507, 0xFFD568]
@@ -100,12 +106,34 @@ enum GamingPalette: String, CaseIterable, Identifiable, Sendable {
         case .highlight: return surfaces[8]
         default: break
         }
+        if let override = presetHex(role) { return override }
         return Self.baseHex(role)
     }
 
-    // Default-palette helpers retained for callers that explicitly need Neon.
-    static func hex(_ role: Role) -> UInt32 { neon.hex(role) }
-    static func color(_ role: Role) -> Color { neon.color(role) }
+    /// Roles a preset recolours beyond its surfaces. Night Ink softens the
+    /// sport and status colours so they sit inside its navy and champagne.
+    private func presetHex(_ role: Role) -> UInt32? {
+        guard self == .nightInk else { return nil }
+        switch role {
+        case .text: return 0xF1EEE7
+        case .secondaryText: return 0x9AA0B8
+        case .achievement: return 0xE3C48E
+        case .running: return 0xE8A55A
+        case .swimming: return 0x7EB0EC
+        case .cycling: return 0x7CCBA6
+        case .multisport: return 0xAFA2E6
+        case .recovery: return 0xD9C384
+        case .rest: return 0x8790AC
+        case .danger: return 0xE79A96
+        case .warning: return 0xE3C48E
+        case .success: return 0x7CCBA6
+        default: return nil
+        }
+    }
+
+    // Default-palette helpers.
+    static func hex(_ role: Role) -> UInt32 { defaultPalette.hex(role) }
+    static func color(_ role: Role) -> Color { defaultPalette.color(role) }
 
     private static func baseHex(_ role: Role) -> UInt32 {
         switch role {
@@ -190,7 +218,7 @@ struct AtheviaThemeRoot: ViewModifier {
             #if !os(watchOS)
             .preferredColorScheme(theme.isGaming ? .dark : nil)
             #endif
-            .fontDesign(theme.isGaming ? .rounded : .default)
+            .fontDesign(theme.isGaming ? GamingStyle.textDesign : .default)
             .tint(theme.color(.accent, classic: classicTint))
             .foregroundStyle(
                 theme.color(.text, classic: .primary),

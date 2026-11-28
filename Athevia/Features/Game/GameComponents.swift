@@ -25,7 +25,7 @@ struct GameProgressBar: View {
     var tint: Color?
 
     var body: some View {
-        let height: CGFloat = theme.isGaming ? 8 : 4
+        let height: CGFloat = theme.isGaming ? 5 : 4
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(AtheviaAdaptiveStyle(.fill.tertiary, gaming: .raisedSurface))
@@ -47,13 +47,13 @@ struct GameLevelTile: View {
 
     var body: some View {
         Text("\(level)")
-            .font(.system(size: size * 0.48, weight: .bold, design: .rounded).monospacedDigit())
+            .font(.system(size: size * 0.48, weight: GamingStyle.emphasisWeight, design: theme.isGaming ? GamingStyle.headingDesign : .rounded).monospacedDigit())
             .foregroundStyle(theme.game(.onLevelTile))
             .frame(width: size, height: size)
             .background {
                 RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
                     .fill(theme.game(.levelTile))
-                    .shadow(color: theme.isGaming ? theme.palette.color(.onAccent).opacity(0.65) : .clear, radius: 0, y: 3)
+                    .shadow(color: theme.isGaming && GamingStyle.primaryButtonDepth > 0 ? theme.palette.accentEdge : .clear, radius: 0, y: GamingStyle.primaryButtonDepth)
             }
             .accessibilityHidden(true)
     }
@@ -139,7 +139,7 @@ struct GameWeekDayStrip: View {
 
     @ViewBuilder
     private func marker(_ state: GameDayState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.isGaming ? 8 : 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         switch state {
         case .done:
             Image(systemName: "checkmark")
@@ -262,7 +262,7 @@ struct GameAwardCard: View {
                             SectionEyebrow(text: "XP earned")
                             Spacer()
                             Text("+\(award.total)")
-                                .font(theme.isGaming ? .title2.weight(.heavy) : .headline)
+                                .font(theme.isGaming ? .system(.title2, design: GamingStyle.headingDesign, weight: GamingStyle.emphasisWeight) : .headline)
                                 .monospacedDigit()
                                 .foregroundStyle(theme.isGaming ? theme.game(.xp) : Color.primary)
                         }
@@ -501,15 +501,15 @@ struct GameSessionClearedView: View {
         VStack(spacing: 14) {
             VStack(spacing: 6) {
                 Text("SESSION CLEARED")
-                    .font(.caption.weight(.heavy))
-                    .kerning(0.8)
+                    .font(.caption2.weight(.semibold))
+                    .kerning(1.6)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .foregroundStyle(theme.game(.xp))
                     .background(theme.game(.xp).opacity(0.14), in: .capsule)
                     .overlay(Capsule().strokeBorder(theme.game(.xp).opacity(0.4), lineWidth: 1))
                 Text("+\(award.total)")
-                    .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
+                    .font(.system(size: 60, weight: .medium, design: GamingStyle.headingDesign).monospacedDigit())
                     .foregroundStyle(theme.game(.xp))
                     .contentTransition(.numericText())
                 Text("XP earned · \(activeTime) active")
@@ -525,7 +525,7 @@ struct GameSessionClearedView: View {
                             Text(line.reason.displayName)
                             Spacer()
                             Text("+\(line.xp)")
-                                .fontWeight(.heavy)
+                                .fontWeight(GamingStyle.emphasisWeight)
                                 .monospacedDigit()
                                 .foregroundStyle(theme.game(.xp))
                         }
@@ -610,7 +610,7 @@ struct GameSideQuestsCard: View {
                                         )
                                     if quest.isDone {
                                         Image(systemName: "checkmark")
-                                            .font(.caption2.weight(.heavy))
+                                            .font(.caption2.weight(.bold))
                                             .foregroundStyle(theme.game(.onLevelTile))
                                     }
                                 }
@@ -621,7 +621,7 @@ struct GameSideQuestsCard: View {
                                 Spacer(minLength: 8)
                                 if mode.showsXP {
                                     Text("+\(quest.xp)")
-                                        .font(.caption.weight(.heavy).monospacedDigit())
+                                        .font(.caption.weight(GamingStyle.emphasisWeight).monospacedDigit())
                                         .foregroundStyle(theme.isGaming ? theme.game(.xp) : Color.secondary)
                                 }
                             }
