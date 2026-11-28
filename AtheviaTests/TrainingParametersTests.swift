@@ -559,7 +559,7 @@ struct OnboardingPrescriptionMatrixTests {
     @Test("Pool length changes valid swim geometry")
     func poolLengthIsConsumed() throws {
         let pools = [25.0, 33.3, 50.0]
-        let signatures = try pools.map { pool in
+        let swims = try pools.map { pool in
             let plan = try build(
                 sport: .swimming,
                 baseline: AthleteBaseline(swimming: .continuous200Plus),
@@ -568,10 +568,26 @@ struct OnboardingPrescriptionMatrixTests {
                 minutes: 60,
                 poolLengthMeters: pool
             )
-            return signature(try #require(plan.trainingSessions.first))
+            return try #require(plan.trainingSessions.first)
         }
 
-        #expect(Set(signatures).count == pools.count)
+        // Every prescribed distance is a whole number of lengths of the pool
+        // the athlete actually swims in.
+        for (pool, swim) in zip(pools, swims) {
+            let distances = swim.orderedSteps
+                .flatMap { [$0] + $0.orderedChildren }
+                .compactMap(\.distanceMeters)
+            #expect(!distances.isEmpty)
+            #expect(distances.allSatisfy { distance in
+                let lengths = distance / pool
+                return abs(lengths - lengths.rounded()) < 0.000_1
+            })
+        }
+
+        // A 200 m repeat is equally valid in 25 m and 50 m pools, so those may
+        // match. A pool that does not divide it must change the prescription.
+        #expect(signature(swims[1]) != signature(swims[0]))
+        #expect(signature(swims[1]) != signature(swims[2]))
     }
 
     @Test("Every running event distance and intent builds a bounded prescription")
