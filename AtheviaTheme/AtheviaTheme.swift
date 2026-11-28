@@ -223,28 +223,28 @@ private struct AtheviaScreenSurface: ViewModifier {
             // Classic navigation chrome follows the system surface so the
             // toolbar visually continues the screen in both light and dark
             // mode. Gaming keeps its own intentionally dark canvas.
+            // Gaming lets the screen's gradient run under the navigation bar,
+            // so the top of the screen is one surface instead of a band.
             .toolbarBackground(
-                theme.isGaming
-                    ? theme.palette.color(.canvas)
-                    : Color(uiColor: .systemBackground),
+                Color(uiColor: .systemBackground),
                 for: .navigationBar
             )
             .toolbarBackground(
-                .visible,
+                theme.isGaming ? .hidden : .visible,
                 for: .navigationBar
             )
             .toolbarColorScheme(
                 theme.isGaming ? .dark : colorScheme,
                 for: .navigationBar
             )
+            // The system tab bar floats over the content in both appearances;
+            // a solid Gaming fill behind it reads as a detached band.
             .toolbarBackground(
-                theme.isGaming
-                    ? AnyShapeStyle(theme.palette.color(.canvas))
-                    : AnyShapeStyle(.bar),
+                AnyShapeStyle(.bar),
                 for: .tabBar
             )
             .toolbarBackground(
-                theme.isGaming ? .visible : .automatic,
+                .automatic,
                 for: .tabBar
             )
             .toolbarColorScheme(
