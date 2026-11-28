@@ -572,3 +572,66 @@ struct GameSessionClearedView: View {
         }
     }
 }
+
+struct GameSideQuest: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let xp: Int
+    let isDone: Bool
+}
+
+/// Small extra actions for today that earn XP. Built only from real state.
+struct GameSideQuestsCard: View {
+    @Environment(\.atheviaTheme) private var theme
+    let quests: [GameSideQuest]
+
+    var body: some View {
+        GameLayerReader { mode in
+            if !quests.isEmpty {
+                Card(padding: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack {
+                            SectionEyebrow(text: "Side quests")
+                            Spacer()
+                            Text("\(quests.filter(\.isDone).count) / \(quests.count)")
+                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                        }
+                        .padding(.bottom, 6)
+                        ForEach(Array(quests.enumerated()), id: \.element.id) { index, quest in
+                            if index > 0 { Divider() }
+                            HStack(spacing: 10) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .strokeBorder(quest.isDone ? Color.clear : theme.color(.border, classic: Color.secondary.opacity(0.4)), lineWidth: 2)
+                                        .background(
+                                            quest.isDone ? theme.game(.levelTile) : Color.clear,
+                                            in: .rect(cornerRadius: 7)
+                                        )
+                                    if quest.isDone {
+                                        Image(systemName: "checkmark")
+                                            .font(.caption2.weight(.heavy))
+                                            .foregroundStyle(theme.game(.onLevelTile))
+                                    }
+                                }
+                                .frame(width: 22, height: 22)
+                                Text(quest.title)
+                                    .font(.subheadline)
+                                    .strikethrough(quest.isDone, color: .secondary)
+                                Spacer(minLength: 8)
+                                if mode.showsXP {
+                                    Text("+\(quest.xp)")
+                                        .font(.caption.weight(.heavy).monospacedDigit())
+                                        .foregroundStyle(theme.isGaming ? theme.game(.xp) : Color.secondary)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityValue(quest.isDone ? "Done" : "Not done")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

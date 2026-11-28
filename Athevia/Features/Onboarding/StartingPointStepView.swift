@@ -278,14 +278,14 @@ struct StartingPointStepView: View {
     /// Starting stats that fill in as the athlete answers. Presentation only.
     private var athleteStats: some View {
         GameLayerReader { _ in
-            Card {
+            Card(gamingRole: .hero) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        SectionEyebrow(text: "Your athlete")
+                        SectionEyebrow(text: theme.isGaming ? "Build your athlete" : "Your athlete")
                         Spacer()
-                        Text("Level 1")
+                        Text(theme.isGaming ? "Lv 1 · Rookie" : "Level 1")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                            .foregroundStyle(theme.isGaming ? theme.game(.xp) : Color.secondary)
                     }
                     ForEach([Sport.running, .cycling, .swimming], id: \.self) { sport in
                         statRow(sport)

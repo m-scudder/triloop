@@ -23,6 +23,13 @@ struct FullTrainingJourneyView: View {
                     raceHeader(event: event, eventDate: eventDate)
                     phaseStrip
                     raceStars
+                    if theme.isGaming {
+                        GameJourneyMapCard(
+                            weeks: weeks,
+                            clearedWeeks: clearedWeekCount,
+                            eventName: event.displayName
+                        )
+                    }
 
                     VStack(alignment: .leading, spacing: 12) {
                         SectionEyebrow(text: "Road to race day")
@@ -96,6 +103,14 @@ struct FullTrainingJourneyView: View {
                 }
             }
         }
+    }
+
+    private var clearedWeekCount: Int {
+        let engine = GameEngine()
+        let today = Calendar.current.startOfDay(for: .now)
+        return GameStateBuilder.weeks(from: plans).filter {
+            Calendar.current.startOfDay(for: $0.endDate) < today && engine.isCleared($0)
+        }.count
     }
 
     /// Weeks cleared and stars collected so far. Hidden until a week has ended.
@@ -679,3 +694,130 @@ private extension WeeklyTrainingObjectiveKind {
     }
 }
 #endif
+
+/// Gaming's journey map: one region per training phase between the cleared
+/// weeks behind the athlete and the finish line. Projection only; the week
+/// rows below stay the way into each week's plan.
+struct GameJourneyMapCard: View {
+    @Environment(\.atheviaTheme) private var theme
+    let weeks: [JourneyWeekProjection]
+    let clearedWeeks: Int
+    let eventName: String
+
+    private struct Region: Identifiable {
+        let id: Int
+        let phase: TrainingPhase
+        let weeks: [JourneyWeekProjection]
+        var isCurrent: Bool { weeks.contains(where: \.isCurrent) }
+        var containsRaceWeek: Bool { weeks.contains(where: \.isRaceWeek) }
+    }
+
+    private var regions: [Region] {
+        var result: [Region] = []
+        for week in weeks where !week.isRaceWeek {
+            if let last = result.last, last.phase == week.phase {
+                result[result.count - 1] = Region(id: last.id, phase: last.phase, weeks: last.weeks + [week])
+            } else {
+                result.append(Region(id: result.count, phase: week.phase, weeks: [week]))
+            }
+        }
+        return result
+    }
+
+    var body: some View {
+        GameLayerReader { _ in
+            Card {
+                VStack(alignment: .leading, spacing: 0) {
+                    if clearedWeeks > 0 {
+                        node(
+                            fill: theme.game(.levelTile),
+                            symbol: "checkmark",
+                            symbolColor: theme.game(.onLevelTile),
+                            title: clearedWeeks == 1 ? "1 week cleared" : "\(clearedWeeks) weeks cleared",
+                            detail: "Behind you",
+                            badge: nil
+                        )
+                        stem(done: true)
+                    }
+                    ForEach(regions) { region in
+                        let first = region.weeks.first
+                        let last = region.weeks.last
+                        let range = first?.weekIndex == last?.weekIndex
+                            ? "Week \(first?.weekIndex ?? 0)"
+                            : "Weeks \(first?.weekIndex ?? 0)–\(last?.weekIndex ?? 0)"
+                        node(
+                            fill: region.isCurrent ? Color.clear : theme.color(.raisedSurface, classic: Color.secondary.opacity(0.15)),
+                            symbol: region.isCurrent ? region.phase.symbolName : "lock.fill",
+                            symbolColor: region.isCurrent ? theme.color(.highlight, classic: .primary) : theme.color(.secondaryText, classic: .secondary),
+                            title: region.phase.displayName,
+                            detail: "\(range) · \(first?.focus ?? "")",
+                            badge: region.isCurrent ? "You are here" : nil,
+                            ring: region.isCurrent
+                        )
+                        stem(done: false)
+                    }
+                    node(
+                        fill: theme.game(.milestone),
+                        symbol: "flag.checkered",
+                        symbolColor: theme.game(.onLevelTile),
+                        title: "Finish line",
+                        detail: eventName,
+                        badge: nil
+                    )
+                }
+            }
+        }
+    }
+
+    private func node(
+        fill: Color,
+        symbol: String,
+        symbolColor: Color,
+        title: String,
+        detail: String,
+        badge: String?,
+        ring: Bool = false
+    ) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle().fill(fill)
+                if ring {
+                    Circle().strokeBorder(theme.color(.highlight, classic: .primary), lineWidth: 3)
+                }
+                Image(systemName: symbol)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(symbolColor)
+            }
+            .frame(width: 34, height: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                    if let badge {
+                        Text(badge.uppercased())
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .foregroundStyle(theme.color(.highlight, classic: .primary))
+                            .background(theme.color(.highlight, classic: .primary).opacity(0.14), in: .capsule)
+                    }
+                }
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                    .lineLimit(2)
+            }
+            .padding(.top, 2)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stem(done: Bool) -> some View {
+        Capsule()
+            .fill(done ? theme.game(.levelTile) : theme.color(.raisedSurface, classic: Color.secondary.opacity(0.25)))
+            .frame(width: 3, height: 16)
+            .padding(.leading, 15.5)
+            .accessibilityHidden(true)
+    }
+}

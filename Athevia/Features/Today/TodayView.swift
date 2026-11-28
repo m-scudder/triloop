@@ -22,6 +22,7 @@ struct TodayView: View {
     @State private var isResolved = false
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.atheviaTheme) private var theme
     @Environment(\.modelContext) private var modelContext
 
     private let scheduler = WorkoutKitScheduler()
@@ -98,8 +99,13 @@ struct TodayView: View {
 
                     VStack(alignment: .leading, spacing: 16) {
                         SectionEyebrow(text: eyebrow)
-                        primary
+                        if theme.isGaming, case .upcoming = presentation.state {
+                            Card(padding: 16, gamingRole: .hero) { primary }
+                        } else {
+                            primary
+                        }
                     }
+                    GameSideQuestsCard(quests: sideQuests)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
@@ -440,9 +446,34 @@ struct TodayView: View {
 
     private var eyebrow: String {
         switch presentation.state {
-        case .upcoming, .needsFeedback, .completed, .awaitingImport: "Today's workout"
+        case .upcoming, .needsFeedback, .completed, .awaitingImport: theme.isGaming ? "Main quest" : "Today's workout"
         default: "Today"
         }
+    }
+
+    /// Today's extra XP actions, from what is actually pending.
+    private var sideQuests: [GameSideQuest] {
+        let rules = GameRules()
+        var quests: [GameSideQuest] = []
+        if let pending = pendingCheckIn {
+            quests.append(GameSideQuest(id: "checkin-\(pending.id)", title: "Recovery check-in", xp: rules.checkInXP, isDone: false))
+        }
+        switch presentation.state {
+        case .upcoming(let id), .needsFeedback(let id), .completed(let id), .awaitingImport(let id):
+            if let workout = workout(id), workout.discipline.isTrainingSession, workout.origin.isPrescribedByAthevia {
+                quests.append(GameSideQuest(
+                    id: "report-\(id)",
+                    title: "Log your effort",
+                    xp: rules.reportXP,
+                    isDone: workout.feedback != nil
+                ))
+            }
+        case .restDay:
+            quests.append(GameSideQuest(id: "rest", title: "Keep today a rest day", xp: rules.restKeptXP, isDone: false))
+        default:
+            break
+        }
+        return quests
     }
 
     private var intelligence: TrainingIntelligenceBuilder {
