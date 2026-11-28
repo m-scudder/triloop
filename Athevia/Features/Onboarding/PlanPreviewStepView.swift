@@ -30,6 +30,9 @@ struct PlanPreviewStepView: View {
                     racePlanHeader(plan)
                 }
 
+                if !model.isUpgrade {
+                    GameSessionZeroCard()
+                }
                 trainingFrequencySummary(plan)
                 week(plan)
             } else {

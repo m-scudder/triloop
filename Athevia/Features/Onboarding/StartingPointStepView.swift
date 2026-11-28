@@ -17,6 +17,8 @@ struct StartingPointStepView: View {
         OnboardingStep(isPrimaryEnabled: model.canAdvance, primary: model.advance) {
             OnboardingHeader(title: "Where are you starting?")
 
+            athleteStats
+
             VStack(spacing: 12) {
                 ForEach([Sport.running, .cycling, .swimming], id: \.self) { sport in
                     sportCard(sport)
@@ -270,6 +272,75 @@ struct StartingPointStepView: View {
         case .thirtyToFortyFive: "30–45 min"
         case .fortyFiveToSixty: "45–60 min"
         case .sixtyPlus: "60+ min"
+        }
+    }
+
+    /// Starting stats that fill in as the athlete answers. Presentation only.
+    private var athleteStats: some View {
+        GameLayerReader { _ in
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        SectionEyebrow(text: "Your athlete")
+                        Spacer()
+                        Text("Level 1")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                    }
+                    ForEach([Sport.running, .cycling, .swimming], id: \.self) { sport in
+                        statRow(sport)
+                    }
+                    Text("Your stats grow from real sessions.")
+                        .font(.caption)
+                        .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                }
+            }
+        }
+    }
+
+    private func statRow(_ sport: Sport) -> some View {
+        let selected = model.isSportSelected(sport)
+        return HStack(spacing: 8) {
+            Image(systemName: sport.discipline.symbolName)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(sport.discipline.themedTint(theme))
+                .frame(width: 18)
+            Text(sport.displayName)
+                .font(.subheadline.weight(.medium))
+                .frame(width: 72, alignment: .leading)
+            GameProgressBar(
+                fraction: selected ? statFraction(sport) : 0,
+                tint: sport.discipline.themedTint(theme)
+            )
+            Text(selected ? statLabel(sport) : "Not set")
+                .font(.caption)
+                .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                .frame(width: 78, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Position of the chosen answer on its own scale, with a visible minimum.
+    private func statFraction(_ sport: Sport) -> Double {
+        func position<T: CaseIterable & Equatable>(_ value: T) -> Double {
+            let all = Array(T.allCases)
+            guard all.count > 1, let index = all.firstIndex(of: value) else { return 0.1 }
+            return max(Double(index) / Double(all.count - 1), 0.1)
+        }
+        switch sport {
+        case .running: return position(model.setup.baseline.running)
+        case .swimming: return position(model.setup.baseline.swimming)
+        case .cycling: return position(model.setup.baseline.cycling)
+        }
+    }
+
+    private func statLabel(_ sport: Sport) -> String {
+        switch sport {
+        case .running: shortLabel(model.setup.baseline.running)
+        case .swimming: model.setup.baseline.swimming.displayName
+        case .cycling: shortLabel(model.setup.baseline.cycling)
         }
     }
 

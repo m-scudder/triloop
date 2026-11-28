@@ -22,6 +22,7 @@ struct FullTrainingJourneyView: View {
                 if let event, let eventDate = event.eventDate {
                     raceHeader(event: event, eventDate: eventDate)
                     phaseStrip
+                    raceStars
 
                     VStack(alignment: .leading, spacing: 12) {
                         SectionEyebrow(text: "Road to race day")
@@ -93,6 +94,33 @@ struct FullTrainingJourneyView: View {
                             .lineLimit(1)
                     }
                 }
+            }
+        }
+    }
+
+    /// Weeks cleared and stars collected so far. Hidden until a week has ended.
+    @ViewBuilder
+    private var raceStars: some View {
+        let engine = GameEngine()
+        let today = Calendar.current.startOfDay(for: .now)
+        let finished = GameStateBuilder.weeks(from: plans).filter {
+            Calendar.current.startOfDay(for: $0.endDate) < today
+        }
+        if !finished.isEmpty {
+            let cleared = finished.filter(engine.isCleared).count
+            let stars = finished.reduce(0) { $0 + engine.stars(for: $1).count }
+            GameLayerReader { _ in
+                HStack {
+                    Text(cleared == 1 ? "1 week cleared" : "\(cleared) weeks cleared")
+                        .font(.subheadline.weight(.medium))
+                    Spacer()
+                    Image(systemName: "star.fill")
+                        .font(.caption)
+                        .foregroundStyle(theme.game(.star))
+                    Text("\(stars) of \(finished.count * 3) stars")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }

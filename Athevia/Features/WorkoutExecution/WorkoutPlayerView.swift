@@ -1,4 +1,5 @@
 import Combine
+import SwiftData
 import SwiftUI
 
 /// Executes the exact prescription already stored on the workout.
@@ -34,6 +35,7 @@ struct WorkoutPlayerView: View {
     @State private var activeSegmentKey: String?
     @State private var completedMultisportSegments: [RecordedMultisportSegment] = []
     @Environment(\.scenePhase) private var scenePhase
+    @Query private var plans: [WeeklyPlan]
 
     private let pulse = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
 
@@ -340,11 +342,35 @@ struct WorkoutPlayerView: View {
                 }
             }
 
+            if let award = gameAward {
+                GameAwardCard(
+                    award: award,
+                    level: gameLevelAfterWorkout(award),
+                    pendingReportXP: workout.discipline.isTrainingSession && workout.feedback == nil
+                        ? GameRules().reportXP : 0
+                )
+            }
+
             Spacer()
 
             Button("Save & Add Report") { saveWorkout() }
                 .buttonStyle(PrimaryActionButtonStyle())
         }
+    }
+
+    /// What this workout earns once saved. Effort and report XP follow the report.
+    private var gameAward: GameSessionAward? {
+        guard let plan = workout.plan else { return nil }
+        var session = GameSession(workout: workout)
+        session.status = .completed
+        let award = GameEngine().award(for: session, in: GameWeek(plan: plan))
+        return award.isEmpty ? nil : award
+    }
+
+    private func gameLevelAfterWorkout(_ award: GameSessionAward) -> GameLevel {
+        let state = GameStateBuilder.state(plans: plans)
+        let pending = workout.isCompleted ? 0 : award.total
+        return GameEngine().level(forXP: state.totalXP + pending)
     }
 
     @ToolbarContentBuilder

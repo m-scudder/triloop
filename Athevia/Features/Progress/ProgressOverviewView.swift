@@ -89,6 +89,15 @@ struct ProgressOverviewView: View {
                     plans: plans
                 )
 
+                GameLevelCard(
+                    state: GameStateBuilder.state(plans: plans),
+                    milestoneCount: snapshot.milestones.count
+                )
+
+                if let next = GameMilestoneFinder.next(setup: setup, plans: plans) {
+                    GameNextMilestoneCard(progress: next)
+                }
+
                 compactJourney(
                     setup: setup,
                     snapshot: snapshot

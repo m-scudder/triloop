@@ -28,6 +28,7 @@ struct WeekReviewView: View {
                     .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
 
                 banner
+                gameStars
 
                 ForEach(analysis.sports) { sport in
                     sportCard(sport)
@@ -61,6 +62,34 @@ struct WeekReviewView: View {
         .atheviaScreen()
         .navigationTitle("Week \(analysis.weekNumber) Analysis")
         .navigationBarTitleDisplayMode(.large)
+    }
+
+    private var gameStars: some View {
+        let engine = GameEngine()
+        let week = GameWeek(plan: plan)
+        let stars = engine.stars(for: week)
+        let state = engine.state(weeks: GameStateBuilder.weeks(from: plans), hasPlan: true)
+        let prescribed = week.sessions.filter(\.isPrescribed)
+        let completed = prescribed.filter { $0.status == .completed }
+        let reported = completed.filter { $0.targetRPE != nil && $0.reportedRPE != nil }
+        let onTarget = reported.filter(engine.effortOnTarget).count
+        let today = Calendar.current.startOfDay(for: .now)
+        let pastRest = week.restDays.filter { Calendar.current.startOfDay(for: $0) < today }.count
+        let keptRest = engine.restDaysKept(in: week).count
+
+        let keyDone = engine.keySessionID(in: week).map { key in completed.contains { $0.id == key } }
+        let showedUp = "\(completed.count) of \(prescribed.count)" + (keyDone == true ? " · key session done" : "")
+        let effort = reported.isEmpty ? "Report effort to earn it" : "\(onTarget) of \(reported.count) on target"
+        let rest = pastRest == 0 ? "No rest days yet" : "\(keptRest) of \(pastRest) rest days kept"
+
+        return GameWeekStarsCard(
+            stars: stars,
+            showedUpDetail: showedUp,
+            effortDetail: effort,
+            restDetail: rest,
+            streakWeeks: state.streakWeeks,
+            shields: state.shields
+        )
     }
 
     private var banner: some View {

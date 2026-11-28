@@ -9,6 +9,7 @@ import SwiftUI
 struct DeveloperToolsView: View {
     @AppStorage(AtheviaTheme.preferenceKey) private var gamingThemeEnabled = false
     @AppStorage(GamingPalette.preferenceKey) private var gamingPalette = GamingPalette.neon.rawValue
+    @AppStorage(GameLayerMode.preferenceKey) private var gameLayerMode = GameLayerMode.default.rawValue
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthProvider) private var health
@@ -128,10 +129,18 @@ struct DeveloperToolsView: View {
                 }
                 .accessibilityIdentifier("settings.themeColors")
             }
+            Picker(selection: $gameLayerMode) {
+                ForEach(GameLayerMode.allCases) { mode in
+                    Text(mode.displayName).tag(mode.rawValue)
+                }
+            } label: {
+                Label("Game layer", systemImage: "star.circle")
+            }
+            .accessibilityIdentifier("settings.gameLayer")
         } header: {
             Text("Appearance")
         } footer: {
-            Text(gamingThemeEnabled ? "Gaming appearance. Your training is unchanged." : "Classic appearance.")
+            Text((gamingThemeEnabled ? "Gaming appearance. " : "Classic appearance. ") + "Game layer: " + GameLayerMode.resolve(gameLayerMode).summary)
                 .accessibilityIdentifier("settings.themeDescription")
         }
     }

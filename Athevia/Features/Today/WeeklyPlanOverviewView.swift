@@ -6,6 +6,8 @@ struct WeeklyPlanOverviewView: View {
     @Environment(\.atheviaTheme) private var theme
 
     let plan: WeeklyPlan
+    /// Game progress for the athlete. Nil hides the game layer in this card.
+    var game: GameState? = nil
 
     /// This card describes the plan, not every activity recorded this week.
     /// Extra Health workouts remain in history/analytics but must not inflate
@@ -52,6 +54,14 @@ struct WeeklyPlanOverviewView: View {
                         .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
                 }
 
+                if let game, let week = game.currentWeek, week.weekNumber == plan.weekNumber {
+                    GameLayerReader { mode in
+                        VStack(alignment: .leading, spacing: 9) {
+                            GameWeekDayStrip(days: week.days)
+                            GameLevelRow(state: game, mode: mode)
+                        }
+                    }
+                }
                 if !activeSports.isEmpty || recoveryCount > 0 {
                     HStack(spacing: 12) {
                         ForEach(activeSports, id: \.rawValue) { sport in

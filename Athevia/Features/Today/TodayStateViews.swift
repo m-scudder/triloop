@@ -58,6 +58,10 @@ struct TodayWorkoutView: View {
                     .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
             }
 
+            if let preview = GameStateBuilder.preview(for: workout) {
+                GameSessionRewardLine(preview: preview)
+            }
+
             if workout.discipline == .running
                 || workout.discipline == .cycling
                 || workout.discipline == .multisport {

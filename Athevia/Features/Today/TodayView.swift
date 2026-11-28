@@ -31,7 +31,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if let plan = plans.currentPlan() {
-                        WeeklyPlanOverviewView(plan: plan)
+                        WeeklyPlanOverviewView(plan: plan, game: GameStateBuilder.state(plans: plans))
                     }
 
                     if let setup = profiles.first?.setup,
@@ -160,6 +160,11 @@ struct TodayView: View {
                 Image(systemName: "sun.horizon")
                 Text("How do you feel after yesterday?")
                 Spacer(minLength: 0)
+                GameLayerReader { mode in
+                    if mode.showsXP {
+                        GameXPChip(xp: GameRules().checkInXP)
+                    }
+                }
                 Image(systemName: "chevron.right")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
