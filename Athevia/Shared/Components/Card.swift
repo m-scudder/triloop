@@ -27,25 +27,58 @@ extension Color {
 }
 
 /// Filled, full-width button for the one action a screen most wants.
+///
+/// Gaming draws the arcade button: lime fill, heavy label and a solid edge
+/// underneath that flattens when pressed. Its sizes live in `GamingStyle`.
 struct PrimaryActionButtonStyle: ButtonStyle {
     @Environment(\.atheviaTheme) private var theme
 
     @Environment(\.isEnabled) private var isEnabled
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
+        if theme.isGaming {
+            gaming(configuration)
+        } else {
+            classic(configuration)
+        }
+    }
+
+    private func classic(_ configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(theme.color(.accent, classic: Color.actionSurface))
-                    // Shadow the surface only, never the label's glyphs.
-                    .shadow(color: theme.isGaming ? theme.palette.color(.onAccent).opacity(0.65) : .clear,
-                            radius: 0, y: configuration.isPressed ? 0 : 3)
+                    .fill(Color.actionSurface)
             }
-            .foregroundStyle(theme.color(.onAccent, classic: Color.onActionSurface))
+            .foregroundStyle(Color.onActionSurface)
             .opacity(opacity(pressed: configuration.isPressed))
+    }
+
+    private func gaming(_ configuration: Configuration) -> some View {
+        let depth = GamingStyle.primaryButtonDepth
+        let pressed = configuration.isPressed && isEnabled
+        let shape = RoundedRectangle(cornerRadius: GamingStyle.primaryButtonCornerRadius, style: .continuous)
+        return configuration.label
+            .font(.system(size: GamingStyle.primaryButtonFontSize, weight: GamingStyle.primaryButtonFontWeight, design: .rounded))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, GamingStyle.primaryButtonVerticalPadding)
+            .foregroundStyle(theme.palette.color(.onAccent))
+            .background {
+                // The edge sits under the face; pressing moves the face down onto it.
+                ZStack {
+                    shape.fill(theme.palette.accentEdge)
+                        .offset(y: depth)
+                    shape.fill(theme.palette.color(.accent))
+                        .offset(y: pressed ? depth : 0)
+                }
+            }
+            .offset(y: pressed ? depth : 0)
+            .padding(.bottom, depth)
+            .opacity(isEnabled ? 1 : 0.4)
+            .animation(.easeOut(duration: 0.08), value: pressed)
     }
 
     private func opacity(pressed: Bool) -> Double {
@@ -59,18 +92,28 @@ struct PrimaryActionButtonStyle: ButtonStyle {
 /// Carries a border as well as a fill: the system fill styles are nearly
 /// invisible against a dark background on their own.
 struct SecondaryActionButtonStyle: ButtonStyle {
+    @Environment(\.atheviaTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.medium))
+        let radius: CGFloat = theme.isGaming ? GamingStyle.secondaryButtonCornerRadius : 12
+        return configuration.label
+            .font(theme.isGaming
+                ? .system(size: GamingStyle.primaryButtonFontSize - 1, weight: GamingStyle.secondaryButtonFontWeight, design: .rounded)
+                : .subheadline.weight(.medium))
+            .foregroundStyle(theme.isGaming ? theme.palette.color(.secondaryText) : Color.primary)
             .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .background(AtheviaAdaptiveStyle(.fill.tertiary, gaming: .raisedSurface), in: .rect(cornerRadius: 12))
+            .padding(.vertical, theme.isGaming ? GamingStyle.primaryButtonVerticalPadding : 14)
+            .background(AtheviaAdaptiveStyle(.fill.tertiary, gaming: .surface), in: .rect(cornerRadius: radius))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(AtheviaAdaptiveStyle(.separator, gaming: .border), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(
+                        AtheviaAdaptiveStyle(.separator, gaming: .raisedSurface),
+                        lineWidth: theme.isGaming ? GamingStyle.secondaryButtonBorderWidth : 0.5
+                    )
             )
+            // Line up with the primary button, which reserves room for its edge.
+            .padding(.bottom, theme.isGaming ? GamingStyle.primaryButtonDepth : 0)
             .opacity(opacity(pressed: configuration.isPressed))
     }
 
@@ -95,21 +138,30 @@ struct SectionEyebrow: View {
 
 /// Bordered container used for grouped content outside of `List`.
 struct Card<Content: View>: View {
+    @Environment(\.atheviaTheme) private var theme
     var padding: CGFloat = 16
     var gamingRole: GamingPalette.Role = .surface
     @ViewBuilder var content: Content
+
+    private var radius: CGFloat {
+        guard theme.isGaming else { return 14 }
+        return gamingRole == .hero ? GamingStyle.heroCardCornerRadius : GamingStyle.cardCornerRadius
+    }
 
     var body: some View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(AtheviaAdaptiveStyle(.background.secondary, gaming: gamingRole))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(AtheviaAdaptiveStyle(.separator.opacity(0.6), gaming: .border), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(
+                        AtheviaAdaptiveStyle(.separator.opacity(0.6), gaming: gamingRole == .hero ? .border : .raisedSurface),
+                        lineWidth: theme.isGaming ? GamingStyle.cardBorderWidth : 0.5
+                    )
             )
     }
 }
@@ -341,17 +393,17 @@ struct AtheviaChoiceChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.medium))
+                .font(.subheadline.weight(theme.isGaming ? GamingStyle.chipFontWeight : .medium))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(isSelected ? theme.color(.onAccent, classic: .white) : theme.color(.text, classic: .primary))
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .padding(.horizontal, 8)
                 .background(
                     isSelected ? theme.color(.accent, classic: tint) : theme.color(.raisedSurface, classic: Color(uiColor: .tertiarySystemFill)),
-                    in: .rect(cornerRadius: 11)
+                    in: .rect(cornerRadius: theme.isGaming ? 21 : 11)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: theme.isGaming ? 21 : 11, style: .continuous)
                         .strokeBorder(
                             isSelected ? theme.color(.accent, classic: tint) : theme.color(.border, classic: Color.secondary.opacity(0.16)),
                             lineWidth: 0.5
