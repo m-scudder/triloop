@@ -95,7 +95,10 @@ struct RunningGraduationTests {
 
         let reduced = parameters.applying(.reduceVolume(fraction: 0.2), to: .running)
 
-        #expect(reduced.runContinuousSeconds == TimeInterval(16 * 60))
+        // 20:00 less 20% is 16:00, which normalizes to the nearest
+        // five-minute block like every continuous endurance duration.
+        #expect(reduced.runContinuousSeconds == TimeInterval(15 * 60))
+        #expect(reduced.runContinuousSeconds < parameters.runContinuousSeconds)
         #expect(reduced.runRepeatCount == parameters.runRepeatCount)
     }
 

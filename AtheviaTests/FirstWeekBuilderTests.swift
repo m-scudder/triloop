@@ -376,12 +376,14 @@ struct FirstWeekBuilderTests {
     func availableDaysUseExperienceAwareCapacity() throws {
         let plan = try builder.build(setup: setup(), poolLengthMeters: 25, startDate: monday())
 
-        #expect(plan.trainingSessions.count == 4)
-        #expect(plan.orderedWorkouts.filter { $0.discipline == .rest }.count == 3)
+        // Seven available days, three selected sports and a three-day target:
+        // the opening week trains three days and the other four are rest.
+        #expect(plan.trainingSessions.count == 3)
+        #expect(plan.orderedWorkouts.filter { $0.discipline == .rest }.count == 4)
         #expect(plan.orderedWorkouts.filter { $0.discipline == .recovery }.isEmpty)
     }
 
-    @Test("Experienced Run and Cycle uses five of six available days")
+    @Test("Experienced Run and Cycle opens at three of six available days")
     func runCycleScenarioUsesExperienceAwareCapacity() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
@@ -418,9 +420,11 @@ struct FirstWeekBuilderTests {
         let runs = plan.trainingSessions.filter { $0.discipline == .running }
         let rides = plan.trainingSessions.filter { $0.discipline == .cycling }
 
-        #expect(plan.trainingSessions.count == 5)
-        #expect(runs.count == 2)
-        #expect(rides.count == 3)
+        // Availability is the placement pool, not a quota: the first week
+        // opens at the three-day target, with the spare slot on the bike.
+        #expect(plan.trainingSessions.count == 3)
+        #expect(runs.count == 1)
+        #expect(rides.count == 2)
         #expect(runs.allSatisfy {
             guard let duration = $0.estimatedDurationSeconds else { return false }
             return duration > 0 && duration <= TimeInterval(30 * 60)
@@ -434,7 +438,8 @@ struct FirstWeekBuilderTests {
         let plannedDays = plan.orderedWorkouts.filter {
             Weekday(date: $0.date, calendar: calendar) != .monday
         }
-        #expect(plannedDays.allSatisfy { $0.discipline != .rest })
+        #expect(plannedDays.filter { $0.discipline == .rest }.count == 3)
+        #expect(plannedDays.allSatisfy { $0.discipline != .recovery })
     }
 
     @Test("The same six-day availability produces different plans by starting ability")
@@ -477,11 +482,15 @@ struct FirstWeekBuilderTests {
             startDate: monday()
         )
 
+        // Both open at three days (one per selected sport); the unavailable
+        // Sunday and three free days are rest. Ability changes the
+        // prescription itself rather than the opening frequency.
         #expect(beginner.trainingSessions.count == 3)
-        #expect(beginner.orderedWorkouts.filter { $0.discipline == .rest }.count == 3)
+        #expect(beginner.orderedWorkouts.filter { $0.discipline == .rest }.count == 4)
         #expect(beginner.orderedWorkouts.filter { $0.discipline == .recovery }.isEmpty)
-        #expect(established.trainingSessions.count == 6)
+        #expect(established.trainingSessions.count == 3)
         #expect(established.orderedWorkouts.filter { $0.discipline == .recovery }.isEmpty)
+        #expect(beginner.parameters != established.parameters)
     }
 
     @Test("Running-only availability leaves rest between runs")
@@ -568,7 +577,12 @@ struct FirstWeekBuilderTests {
             poolLengthMeters: 25,
             startDate: start
         )
-        #expect(foundation.trainingSessions.contains { $0.title == "Run / Walk" })
+        // Titles are normalized to "<emphasis> Running"; each prescription is
+        // identified by the goal its phase builder sets.
+        #expect(foundation.trainingSessions.contains {
+            $0.title == "Easy Running"
+                && $0.goal == "Build consistency, impact tolerance and relaxed running continuity."
+        })
 
         let build = try phaseBuilder.build(
             setup: athlete(baseline: .regular5K, eventKind: .run10K, daysToEvent: 56),
@@ -576,7 +590,8 @@ struct FirstWeekBuilderTests {
             startDate: start
         )
         #expect(build.trainingSessions.contains {
-            $0.title == "Easy Run" || $0.title == "Longer Comfortable Run"
+            $0.goal == "Keep aerobic running comfortable between longer sessions."
+                || $0.goal == "Extend comfortable continuous running at an easy effort."
         })
 
         let specific = try phaseBuilder.build(
@@ -584,22 +599,32 @@ struct FirstWeekBuilderTests {
             poolLengthMeters: 25,
             startDate: start
         )
-        #expect(specific.trainingSessions.contains { $0.title == "Race-Specific Steady Run" })
+        #expect(specific.trainingSessions.contains {
+            $0.title == "Race Pace Running"
+                && $0.goal == "Practise controlled event-specific rhythm without testing maximum performance."
+        })
 
         let taper = try phaseBuilder.build(
             setup: athlete(baseline: .regular5K, eventKind: .run10K, daysToEvent: 10),
             poolLengthMeters: 25,
             startDate: start
         )
+        #expect(taper.trainingSessions.contains { $0.discipline == .running })
         #expect(taper.trainingSessions.filter { $0.discipline == .running }
-            .allSatisfy { $0.title == "Easy Run" })
+            .allSatisfy {
+                $0.title == "Easy Running"
+                    && $0.goal == "Keep your normal running rhythm while training volume comes down."
+            })
 
         let raceWeek = try phaseBuilder.build(
             setup: athlete(baseline: .regular5K, eventKind: .run5K, daysToEvent: 5),
             poolLengthMeters: 25,
             startDate: start
         )
-        #expect(raceWeek.trainingSessions.contains { $0.title == "Short Easy Run Before Your Event" })
+        #expect(raceWeek.trainingSessions.contains {
+            $0.title == "Easy Running"
+                && $0.goal == "Short, familiar running only. Do not add new stress this week."
+        })
     }
 
     @Test("Event inside first week replaces recovery or normal training")
@@ -649,7 +674,8 @@ struct FirstWeekBuilderTests {
         )
         let swim = try #require(plan.trainingSessions.first { $0.discipline == .swimming })
 
-        #expect(swim.title == "Swim Fundamentals")
+        #expect(swim.title == "Swimming")
+        #expect(swim.goal.localizedCaseInsensitiveContains("water confidence"))
         #expect(swim.orderedSteps.allSatisfy { $0.distanceMeters == nil })
         #expect(swim.orderedSteps.contains {
             $0.title.localizedCaseInsensitiveContains("supervised")
@@ -670,7 +696,8 @@ struct FirstWeekBuilderTests {
         )
         let swim = try #require(plan.trainingSessions.first { $0.discipline == .swimming })
 
-        #expect(swim.title == "Swim Fundamentals")
+        #expect(swim.title == "Swimming")
+        #expect(swim.goal.localizedCaseInsensitiveContains("water confidence"))
         #expect(swim.orderedSteps.allSatisfy { ($0.distanceMeters ?? 0) < 50 })
         #expect(swim.goal.localizedCaseInsensitiveContains("capability"))
     }
@@ -702,9 +729,24 @@ struct FirstWeekBuilderTests {
             startDate: monday()
         )
 
+        // General fitness keeps foundation swims to technique repeats even
+        // when continuity is longer; an endurance goal uses that continuity.
+        let hundredEndurance = try builder.build(
+            setup: setup(
+                goal: .improveEndurance,
+                swimming: .continuous100,
+                preferences: [SportPreference(sport: .swimming, sessionsPerWeek: 1)]
+            ),
+            poolLengthMeters: 50,
+            startDate: monday()
+        )
+
         let swim25 = try #require(twentyFive.trainingSessions.first { $0.discipline == .swimming })
         let swim50 = try #require(fifty.trainingSessions.first { $0.discipline == .swimming })
         let swim100 = try #require(hundred.trainingSessions.first { $0.discipline == .swimming })
+        let swim100Endurance = try #require(
+            hundredEndurance.trainingSessions.first { $0.discipline == .swimming }
+        )
 
         #expect(swim25.orderedSteps.contains {
             $0.orderedChildren.contains { $0.distanceMeters == 25 }
@@ -713,7 +755,15 @@ struct FirstWeekBuilderTests {
             $0.orderedChildren.contains { ($0.distanceMeters ?? 0) >= 50 }
         })
         #expect(swim100.orderedSteps.contains {
+            $0.orderedChildren.contains { $0.distanceMeters == 50 }
+        })
+        #expect(swim100Endurance.orderedSteps.contains {
             $0.orderedChildren.contains { ($0.distanceMeters ?? 0) >= 100 }
+        })
+        // Every prescribed repeat is a whole number of 50 m lengths.
+        #expect([swim50, swim100, swim100Endurance].allSatisfy { swim in
+            swim.orderedSteps.flatMap(\.orderedChildren).compactMap(\.distanceMeters)
+                .allSatisfy { $0.truncatingRemainder(dividingBy: 50) == 0 }
         })
     }
 
@@ -747,9 +797,14 @@ struct FirstWeekBuilderTests {
             startDate: start
         )
 
-        #expect(plan.trainingSessions.contains { $0.title == "Open-Water Preparation" })
-        #expect(plan.trainingSessions.contains { $0.title == "Bike, Then Run" })
-        #expect(!plan.trainingSessions.contains { $0.title == "Bike + Run Race Rehearsal" })
+        // Swim titles are normalized, so open water is identified by its goal
+        // (as WorkoutPrescriptionBasisAdapter does). The brick keeps its own
+        // name, and without brick evidence it is never a race simulation.
+        #expect(plan.trainingSessions.contains {
+            $0.discipline == .swimming && $0.goal.localizedCaseInsensitiveContains("open-water")
+        })
+        #expect(plan.trainingSessions.contains { $0.discipline == .multisport && $0.title == "Brick" })
+        #expect(!plan.trainingSessions.contains { $0.title == "Race Simulation" })
     }
 
     @Test("Four-day intent opens at three training days")

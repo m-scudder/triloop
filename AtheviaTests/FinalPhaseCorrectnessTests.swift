@@ -612,27 +612,31 @@ struct FinalPhaseCorrectnessTests {
                 #expect(cycle.discipline == .cycling)
             }
 
+            // Titles follow the normalized "<emphasis> <Sport>" scheme from
+            // displayTitle: foundation is easy (technique for swimming), build
+            // alternates easy/endurance by ordinal, specific cycles easy or
+            // technique / endurance / race pace, taper and race week are easy.
             switch phase {
             case .foundation:
-                #expect(run.title == "Comfortable Run")
-                #expect(swim.title == "Endurance Swim")
-                #expect(cycle.title == "Comfortable Bike Ride")
+                #expect(run.title == "Easy Running")
+                #expect(swim.title == "Technique Swimming")
+                #expect(cycle.title == "Easy Cycling")
             case .build:
-                #expect(run.title == "Easy Run")
-                #expect(swim.title == "Endurance Swim")
-                #expect(cycle.title == "Comfortable Bike Ride")
+                #expect(run.title == "Easy Running")
+                #expect(swim.title == "Endurance Swimming")
+                #expect(cycle.title == "Easy Cycling")
             case .specific:
-                #expect(run.title == "Race-Specific Steady Run")
-                #expect(swim.title == "Practice for Your Event Swim")
-                #expect(cycle.title == "Race-Specific Steady Ride")
+                #expect(run.title == "Race Pace Running")
+                #expect(swim.title == "Endurance Swimming")
+                #expect(cycle.title == "Easy Cycling")
             case .taper:
-                #expect(run.title == "Easy Run")
-                #expect(swim.title == "Easy Swimming Practice")
-                #expect(cycle.title == "Comfortable Bike Ride")
+                #expect(run.title == "Easy Running")
+                #expect(swim.title == "Easy Swimming")
+                #expect(cycle.title == "Easy Cycling")
             case .raceWeek:
-                #expect(run.title == "Short Easy Run Before Your Event")
-                #expect(swim.title == "Short Easy Swim Before Your Event")
-                #expect(cycle.title == "Race-Week Comfortable Bike Ride")
+                #expect(run.title == "Easy Running")
+                #expect(swim.title == "Easy Swimming")
+                #expect(cycle.title == "Easy Cycling")
             case .recovery:
                 break
             }

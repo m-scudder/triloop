@@ -347,10 +347,15 @@ struct HealthSimulationTests {
             startDate: start
         )
 
+        // Six available days never become six first-week workouts: both open
+        // at the frequency policy's three-day target and unused availability
+        // is rest, not recovery. Starting ability shows in the prescription,
+        // and later weeks add days only once a week is completed well.
         #expect(beginner.trainingSessions.count == 3)
-        #expect(beginner.orderedWorkouts.filter { $0.discipline == .recovery }.count == 3)
-        #expect(experienced.trainingSessions.count == 6)
+        #expect(beginner.orderedWorkouts.filter { $0.discipline == .recovery }.isEmpty)
+        #expect(experienced.trainingSessions.count == 3)
         #expect(experienced.orderedWorkouts.filter { $0.discipline == .recovery }.isEmpty)
+        #expect(beginner.parameters != experienced.parameters)
     }
 
     @Test("Pool mismatch debug scenario visibly falls back to fundamentals")
@@ -373,7 +378,10 @@ struct HealthSimulationTests {
         )
         let swim = try #require(plan.trainingSessions.first { $0.discipline == .swimming })
 
-        #expect(swim.title == "Swim Fundamentals")
+        // Titles are the plain sport name; the fundamentals prescription is
+        // identified by its water-confidence goal.
+        #expect(swim.title == "Swimming")
+        #expect(swim.goal.localizedCaseInsensitiveContains("water confidence"))
         #expect(swim.orderedSteps.allSatisfy { ($0.distanceMeters ?? 0) < 50 })
     }
 

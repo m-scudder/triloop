@@ -473,7 +473,7 @@ struct OnboardingPrescriptionMatrixTests {
             )
             for run in plan.trainingSessions where run.discipline == .running {
                 let work = try #require(run.orderedSteps.first { $0.kind == .work })
-                #expect(work.durationSeconds == 10 * 60)
+                #expect(work.durationSeconds == TimeInterval(10 * 60))
             }
         }
     }
@@ -501,10 +501,10 @@ struct OnboardingPrescriptionMatrixTests {
         let work = try #require(run.orderedSteps.first { $0.kind == .work })
         let cooldown = try #require(run.orderedSteps.first { $0.kind == .cooldown })
 
-        #expect(warmup.durationSeconds == 5 * 60)
-        #expect(work.durationSeconds == 25 * 60)
-        #expect(cooldown.durationSeconds == 5 * 60)
-        #expect(run.estimatedDurationSeconds == 35 * 60)
+        #expect(warmup.durationSeconds == TimeInterval(5 * 60))
+        #expect(work.durationSeconds == TimeInterval(25 * 60))
+        #expect(cooldown.durationSeconds == TimeInterval(5 * 60))
+        #expect(run.estimatedDurationSeconds == TimeInterval(35 * 60))
     }
 
     @Test("Capability assessment keeps the selected swim stroke")
