@@ -61,10 +61,24 @@ struct TodayPresentationTests {
     func recoveryWins() throws {
         let context = ModelContext(try container())
         let week = plan([.recovery, .running], in: context)
+        let recovery = try #require(week.orderedWorkouts.first { $0.discipline == .recovery })
+
+        // A run on the same day, finished and still waiting for feedback.
+        let run = PlannedWorkout(
+            date: recovery.date,
+            discipline: .running,
+            title: Discipline.running.displayName,
+            targetRPE: RPERange(3, 4),
+            prescribedDurationSeconds: 1_800
+        )
+        context.insert(run)
+        week.workouts.append(run)
+        run.status = .completed
 
         // Even with a completed session awaiting feedback, recovery leads.
-        let recovery = try #require(week.orderedWorkouts.first)
-        #expect(build(week).state == .recoveryRequired(workoutID: recovery.id))
+        // Recovery is an actionable workout with its own lifecycle, so an
+        // unfinished one reads as the day's upcoming work.
+        #expect(build(week).state == .upcoming(workoutID: recovery.id))
     }
 
     @Test("Feedback outranks a session still to come")

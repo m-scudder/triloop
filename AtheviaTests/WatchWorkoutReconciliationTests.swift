@@ -20,11 +20,14 @@ struct WatchWorkoutReconciliationTests {
             prescribedDurationSeconds: 3_600
         )
 
+        // Recorded on the planned day: the Watch ID never moves an activity
+        // across dates. Two minutes against a one-hour prescription is far
+        // outside the duration heuristic, so only the ID can make this match.
         let imported = ImportedWorkout(
             healthKitUUID: UUID(),
             sport: .running,
-            startDate: plannedDate.addingTimeInterval(86_400),
-            endDate: plannedDate.addingTimeInterval(86_520),
+            startDate: plannedDate,
+            endDate: plannedDate.addingTimeInterval(120),
             duration: 120,
             distanceMeters: 200,
             plannedWorkoutID: workoutID,
@@ -40,6 +43,8 @@ struct WatchWorkoutReconciliationTests {
         #expect(result.matches.count == 1)
         #expect(result.matches.first?.planned.id == workoutID)
         #expect(result.matches.first?.imported.plannedWorkoutID == workoutID)
+        #expect(result.matches.first?.dayOffset == 0)
+        #expect(result.unmatchedImported.isEmpty)
     }
 
     @Test("Watch structured adherence overrides duration completion")

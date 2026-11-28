@@ -346,10 +346,16 @@ struct WeeklyPlanGeneratorTests {
             analysis: WeeklyAnalyser().analyse(recoveryWeek)
         )
 
+        // The empty recovery week does not hold frequency down: training
+        // returns at the frequency policy's three-day target, every selected
+        // sport is represented, and the odd slot goes to lower-impact swimming.
+        // Availability is only the placement pool, so the other days are rest.
         #expect(week3.trainingSessions.isEmpty == false)
-        #expect(week3.trainingSessions.filter { $0.discipline == .running }.count == 3)
-        #expect(week3.trainingSessions.filter { $0.discipline == .swimming }.count == 4)
-        #expect(week3.orderedWorkouts.contains { $0.discipline == .rest } == false)
+        #expect(week3.trainingSessions.count == 3)
+        #expect(week3.trainingSessions.filter { $0.discipline == .running }.count == 1)
+        #expect(week3.trainingSessions.filter { $0.discipline == .swimming }.count == 2)
+        #expect(week3.orderedWorkouts.filter { $0.discipline == .rest }.count == 4)
+        #expect(week3.orderedWorkouts.contains { $0.discipline == .recovery } == false)
     }
     @Test("Generation records why the week looks the way it does")
     func generationReasonIsRecorded() {
@@ -588,9 +594,13 @@ struct TrainingFrequencyRecoveryTests {
 
         let week2 = generator().generate(after: week1, analysis: WeeklyAnalyser().analyse(week1))
 
-        #expect(sessions(week2, .running) == 3)
-        #expect(sessions(week2, .swimming) == 4)
-        #expect(week2.orderedWorkouts.contains { $0.discipline == .rest } == false)
+        // One session last week does not become the new normal: the week
+        // returns to the frequency policy's three-day opening target.
+        #expect(week1.trainingSessions.count == 1)
+        #expect(week2.trainingSessions.count == 3)
+        #expect(sessions(week2, .running) == 1)
+        #expect(sessions(week2, .swimming) == 2)
+        #expect(week2.orderedWorkouts.filter { $0.discipline == .rest }.count == 4)
     }
 
     @Test("Availability still caps what can be asked for")
@@ -607,7 +617,7 @@ struct TrainingFrequencyRecoveryTests {
         #expect(week2.trainingSessions.count <= 2)
     }
 
-    @Test("Availability defines the next week's frequency")
+    @Test("The frequency policy, not last week's count, defines the next week's frequency")
     func availabilityDefinesFrequency() {
         let plan = WeeklyPlan(
             weekNumber: 2,
@@ -615,8 +625,9 @@ struct TrainingFrequencyRecoveryTests {
             endDate: day(6),
             parameters: TrainingParameters()
         )
-        // Historical frequency no longer controls the next week; selected
-        // sports are redistributed across the available plan slots.
+        // Historical frequency no longer controls the next week; the
+        // frequency policy sets how many days train and selected sports are
+        // redistributed across that many slots. Availability only places them.
         for offset in 0..<7 {
             let discipline: Discipline = offset < 4 ? .running : .rest
             plan.workouts.append(
@@ -626,8 +637,11 @@ struct TrainingFrequencyRecoveryTests {
 
         let next = generator().generate(after: plan, analysis: WeeklyAnalyser().analyse(plan))
 
-        #expect(sessions(next, .running) == 3)
-        #expect(sessions(next, .swimming) == 4)
-        #expect(next.orderedWorkouts.contains { $0.discipline == .rest } == false)
+        // Four runs last week, three training days next week.
+        #expect(plan.trainingSessions.count == 4)
+        #expect(next.trainingSessions.count == 3)
+        #expect(sessions(next, .running) == 1)
+        #expect(sessions(next, .swimming) == 2)
+        #expect(next.orderedWorkouts.filter { $0.discipline == .rest }.count == 4)
     }
 }
