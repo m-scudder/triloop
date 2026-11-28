@@ -85,6 +85,15 @@ struct WorkoutShareSnapshot {
         return WorkoutShareMetric(label: "Time", value: value)
     }
 
+    /// Label for the pace or speed figure, in the sport's own unit.
+    var paceLabel: String {
+        switch discipline {
+        case .swimming: "Avg pace · /100 m"
+        case .cycling: "Avg speed · km/h"
+        default: "Avg pace · /km"
+        }
+    }
+
     private var paceMetric: WorkoutShareMetric? {
         guard let value = paceOrSpeed else { return nil }
         let label = discipline == .swimming ? "Avg pace · /100 m" : "Avg pace · /km"

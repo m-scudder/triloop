@@ -487,3 +487,88 @@ struct GameSessionZeroCard: View {
         }
     }
 }
+
+/// Gaming's end-of-workout screen: big XP, the tally, level and the week.
+struct GameSessionClearedView: View {
+    @Environment(\.atheviaTheme) private var theme
+    let award: GameSessionAward
+    let level: GameLevel
+    let weekLine: String?
+    var pendingReportXP: Int = 0
+    let activeTime: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 6) {
+                Text("SESSION CLEARED")
+                    .font(.caption.weight(.heavy))
+                    .kerning(0.8)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .foregroundStyle(theme.game(.xp))
+                    .background(theme.game(.xp).opacity(0.14), in: .capsule)
+                    .overlay(Capsule().strokeBorder(theme.game(.xp).opacity(0.4), lineWidth: 1))
+                Text("+\(award.total)")
+                    .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(theme.game(.xp))
+                    .contentTransition(.numericText())
+                Text("XP earned · \(activeTime) active")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+            }
+            .accessibilityElement(children: .combine)
+
+            Card {
+                VStack(spacing: 7) {
+                    ForEach(Array(award.lines.enumerated()), id: \.offset) { _, line in
+                        HStack {
+                            Text(line.reason.displayName)
+                            Spacer()
+                            Text("+\(line.xp)")
+                                .fontWeight(.heavy)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.game(.xp))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                    if pendingReportXP > 0 {
+                        Divider()
+                        HStack {
+                            Text("Add your report")
+                                .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                            Spacer()
+                            Text("+\(pendingReportXP)")
+                                .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                                .monospacedDigit()
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(level.isMaximum ? "Level \(level.level)" : "Level \(level.level) → \(level.level + 1)")
+                        .font(.caption.weight(.bold))
+                    Spacer()
+                    if !level.isMaximum {
+                        Text("\(level.xpIntoLevel.formatted()) / \(level.xpForNextLevel.formatted())")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(AtheviaAdaptiveStyle(.secondary, gaming: .secondaryText))
+                    }
+                }
+                GameProgressBar(fraction: level.fraction)
+            }
+
+            if let weekLine {
+                HStack(spacing: 8) {
+                    Image(systemName: "flame.fill")
+                        .foregroundStyle(theme.game(.streak))
+                    Text(weekLine)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+}

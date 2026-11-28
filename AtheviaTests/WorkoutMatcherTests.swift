@@ -370,7 +370,42 @@ struct CompletionRatioTests {
 
         #expect(swim.completionRatio(for: activity(.swimming, duration: 600)) == 1.0)
     }
-}
+
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return calendar
+    }
+
+    private func day(_ offset: Int, hour: Int = 9) -> Date {
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 8
+        components.day = 17
+        let monday = calendar.date(from: components) ?? .now
+        let start = calendar.date(byAdding: .day, value: offset, to: monday) ?? monday
+        return calendar.date(byAdding: .hour, value: hour, to: start) ?? start
+    }
+
+    private func activity(
+        _ sport: Sport,
+        at date: Date,
+        duration: TimeInterval,
+        distance: Double? = nil
+    ) -> ImportedWorkout {
+        ImportedWorkout(
+            healthKitUUID: UUID(),
+            sport: sport,
+            startDate: date,
+            endDate: date.addingTimeInterval(duration),
+            duration: duration,
+            distanceMeters: distance
+        )
+    }
+
+    private func matcher(toleranceDays: Int = 1) -> WorkoutMatcher {
+        WorkoutMatcher(calendar: calendar, toleranceDays: toleranceDays)
+    }
 
 
     @Test("Distance-bound running completion is judged on distance")
@@ -492,6 +527,8 @@ struct CompletionRatioTests {
         #expect(result.matches.count == 1)
         #expect(result.matches.first?.planned.id == planned.id)
     }
+
+}
 
 @Suite("Health data provider contract")
 struct HealthDataProvidingTests {

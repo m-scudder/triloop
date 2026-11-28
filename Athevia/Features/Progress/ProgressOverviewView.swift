@@ -94,7 +94,12 @@ struct ProgressOverviewView: View {
                     milestoneCount: snapshot.milestones.count
                 )
 
-                if let next = GameMilestoneFinder.next(setup: setup, plans: plans) {
+                if theme.isGaming {
+                    GameTrophyRoomView(
+                        milestones: snapshot.milestones,
+                        next: GameMilestoneFinder.next(setup: setup, plans: plans)
+                    )
+                } else if let next = GameMilestoneFinder.next(setup: setup, plans: plans) {
                     GameNextMilestoneCard(progress: next)
                 }
 

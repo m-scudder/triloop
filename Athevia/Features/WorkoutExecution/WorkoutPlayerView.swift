@@ -36,6 +36,7 @@ struct WorkoutPlayerView: View {
     @State private var completedMultisportSegments: [RecordedMultisportSegment] = []
     @Environment(\.scenePhase) private var scenePhase
     @Query private var plans: [WeeklyPlan]
+    @AppStorage(GameLayerMode.preferenceKey) private var gameLayerMode = GameLayerMode.default.rawValue
 
     private let pulse = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
 
@@ -311,7 +312,45 @@ struct WorkoutPlayerView: View {
         }
     }
 
+    @ViewBuilder
     private var finishedView: some View {
+        if theme.isGaming, GameLayerMode.resolve(gameLayerMode).showsXP, let award = gameAward {
+            VStack(spacing: 18) {
+                Spacer(minLength: 12)
+                GameSessionClearedView(
+                    award: award,
+                    level: gameLevelAfterWorkout(award),
+                    weekLine: gameWeekLine,
+                    pendingReportXP: pendingReportXP,
+                    activeTime: TrainingFormatter.totalDuration(seconds: engine.elapsedSeconds)
+                )
+                Spacer(minLength: 12)
+                Button("Save & Add Report") { saveWorkout() }
+                    .buttonStyle(PrimaryActionButtonStyle())
+            }
+        } else {
+            classicFinishedView
+        }
+    }
+
+    private var pendingReportXP: Int {
+        workout.discipline.isTrainingSession && workout.feedback == nil ? GameRules().reportXP : 0
+    }
+
+    /// "One more clears Week 6." Counts this workout as done.
+    private var gameWeekLine: String? {
+        guard workout.origin.isPrescribedByAthevia,
+              let week = GameStateBuilder.state(plans: plans).currentWeek,
+              workout.plan?.weekNumber == week.weekNumber else { return nil }
+        let remaining = max((week.remainingToClear ?? 0) - (workout.isCompleted ? 0 : 1), 0)
+        switch remaining {
+        case 0: return "Week \(week.weekNumber) cleared."
+        case 1: return "One more clears Week \(week.weekNumber)."
+        default: return "\(remaining) more clear Week \(week.weekNumber)."
+        }
+    }
+
+    private var classicFinishedView: some View {
         VStack(spacing: 22) {
             Spacer()
 
@@ -346,8 +385,7 @@ struct WorkoutPlayerView: View {
                 GameAwardCard(
                     award: award,
                     level: gameLevelAfterWorkout(award),
-                    pendingReportXP: workout.discipline.isTrainingSession && workout.feedback == nil
-                        ? GameRules().reportXP : 0
+                    pendingReportXP: pendingReportXP
                 )
             }
 
