@@ -698,13 +698,13 @@ private extension WeeklyTrainingObjectiveKind {
 /// Gaming's journey map: one region per training phase between the cleared
 /// weeks behind the athlete and the finish line. Projection only; the week
 /// rows below stay the way into each week's plan.
-struct GameJourneyMapCard: View {
+private struct GameJourneyMapCard: View {
     @Environment(\.atheviaTheme) private var theme
     let weeks: [JourneyWeekProjection]
     let clearedWeeks: Int
     let eventName: String
 
-    private struct Region: Identifiable {
+    struct Region: Identifiable {
         let id: Int
         let phase: TrainingPhase
         let weeks: [JourneyWeekProjection]
