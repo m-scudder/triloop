@@ -7,7 +7,7 @@ const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 5;
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://m-scudder.github.io",
+  "Access-Control-Allow-Origin": "https://athevia.whomayank.com",
   "Access-Control-Allow-Headers": "content-type, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",

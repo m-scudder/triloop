@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#ff8145">
 <meta name="description" content="Athevia is a running, swimming and cycling plan that adjusts to the week you actually had. Coming soon to iPhone and Apple Watch.">
 <link rel="canonical" href="https://athevia.whomayank.com/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon.png" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://athevia.whomayank.com/">
 <meta property="og:title" content="Athevia: training that forgives a missed day">
@@ -31,7 +31,7 @@ button,input,a{font:inherit;color:inherit}button{background:none;border:0;paddin
 #hero{position:relative;padding:0;height:max(100svh,560px);overflow:hidden;color:var(--cream);background:#ff8145 radial-gradient(64% 74% at 69% 44%,#ffb98c,#ff8a50 52%,#f56a2c)}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl.hot{cursor:pointer}
 header{position:relative;z-index:3;display:flex;align-items:center;gap:clamp(16px,2.6vw,36px);padding:24px var(--pad);pointer-events:none}header>*{pointer-events:auto}
-.lg{display:flex;align-items:center;gap:11px;font-size:23px;margin-right:auto;text-decoration:none}.lg svg{width:40px;height:40px;border-radius:11px}
+.lg{display:flex;align-items:center;gap:11px;font-size:23px;margin-right:auto;text-decoration:none}.lg img{width:40px;height:40px;border-radius:11px}
 #pitch{position:absolute;z-index:2;left:max(var(--pad),calc(50vw - 620px));top:50%;translate:0 -50%;width:min(39vw,540px);pointer-events:none}#pitch>*{pointer-events:auto}
 h1{font-size:clamp(38px,4.7vw,70px)}#pitch p{margin:22px 0 30px;font-size:clamp(18px,1.55vw,22px);line-height:1.45;max-width:26em}#pitch small{display:block;margin-top:18px;font-size:16px}
 form{display:flex;gap:10px}input{flex:1;min-height:58px;border-radius:18px;border:2px solid #1c0a04;background:#fff6ee;color:var(--ink);padding:0 18px;font-size:17px}input::placeholder{color:#7a5a4b}form .cta{flex:none;padding:0 22px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -48,7 +48,7 @@ form{display:flex;gap:10px}input{flex:1;min-height:58px;border-radius:18px;borde
 </style>
 <section id="hero">
 <canvas id="gl" aria-hidden="true"></canvas><img id="still" src="assets/machine.webp" alt="" loading="lazy" hidden>
-<header><div class="lg"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#120603"/><g fill="none" stroke-width="8" stroke-linecap="round"><path d="M15 48 29 17" stroke="#ff7a3d"/><path d="M36 17 49 48" stroke="#4c9dff"/><path d="M28 42h8" stroke="#4fd16b"/></g></svg>Athevia</div><nav aria-label="Help"><a href="privacy/">Privacy</a><a href="support/">Support</a></nav></header>
+<header><div class="lg"><img src="assets/icon.png" width="40" height="40" alt="">Athevia</div><nav aria-label="Help"><a href="privacy/">Privacy</a><a href="support/">Support</a></nav></header>
 <div id="pitch"><h1>The training plan that forgives a missed day.</h1><p>Athevia plans your running, swimming and cycling, then sets next week from the one you really had.</p><form id="fm" novalidate><label class="sr" for="em">Email</label><input id="em" type="email" name="email" autocomplete="email" placeholder="Your email" required><button class="cta">Tell me when</button></form><small id="msg" role="status">Coming soon to iPhone and Apple Watch.</small></div>
 <div id="toy"><p id="cap" role="status">This is your week. Tap a day to miss it.</p><div id="ctl"><div id="days" role="group" aria-label="Days you missed"></div><button id="go">See next week</button></div></div>
 </section>

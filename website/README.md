@@ -21,7 +21,7 @@ While it is empty, the page shows Athevia as coming soon and collects launch ema
 
 ## Launch waitlist
 
-The signup form calls the Supabase function `join_waitlist()`, defined in `supabase/migrations/20261224202026_launch_waitlist.sql`. Emails go to the `launch_waitlist` table, which visitors cannot read. View or export them in the Supabase Table Editor.
+The signup form calls the Supabase function `join_waitlist()`, defined in `../supabase/migrations/20261224202026_launch_waitlist.sql`. Emails go to the `launch_waitlist` table, which visitors cannot read. View or export them in the Supabase Table Editor.
 
 The Athevia Supabase project must be running, not paused, for signups to work.
 
@@ -44,7 +44,7 @@ Pushing to `main` deploys the site: Cloudflare runs `npm run deploy`. The Worker
 
 ### Old GitHub Pages address
 
-GitHub Pages still publishes the old copy at `https://m-scudder.github.io/athevia-website/`, from the separate `athevia-website` repository. Keep that repository until the privacy and support URLs in App Store Connect, and any links inside the app, use the new address.
+The retired `athevia-website` repository still publishes an old copy at `https://m-scudder.github.io/athevia-website/`. Delete that repository once the privacy and support URLs in App Store Connect use `athevia.whomayank.com`. The app has no links to the old address, and the dashboard's server code accepts only the new one.
 
 ## Content and screenshots
 
@@ -59,6 +59,6 @@ Preview with `python -m http.server 8000 --directory docs`, then open `http://lo
 
 ## Analytics dashboard
 
-The analytics dashboard lives at `/dashboard/` and is mirrored into `docs/dashboard/` for the current GitHub Pages layout.
+The analytics dashboard lives at `/dashboard/` and is served from `docs/dashboard/`.
 
 The dashboard is connected to a JWT-protected Supabase Edge Function. Only users present in the server-side `analytics_admins` allowlist can read analytics or athlete plan data. Athlete drill-downs are derived from the latest immutable cloud backup revision and expose plan structure/completion without exposing GPS routes or free-form health text. See [ANALYTICS_DASHBOARD.md](ANALYTICS_DASHBOARD.md) for the architecture and security contract.

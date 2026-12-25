@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://m-scudder.github.io",
+  "Access-Control-Allow-Origin": "https://athevia.whomayank.com",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-athevia-admin-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
