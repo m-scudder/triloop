@@ -1,0 +1,31 @@
+++ dirname ./demo/record.sh
++ cd ./demo/..
++ OUT=/Users/runner/work/triloop/triloop/demo/out/macos-15-intel
++ mkdir -p /Users/runner/work/triloop/triloop/demo/out/macos-15-intel
+++ grep -vi beta
+++ ls -d /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app /Applications/Xcode_26.2.0.app /Applications/Xcode_26.2.app /Applications/Xcode_26.3.0.app /Applications/Xcode_26.3.app
+++ sort -V
+++ tail -1
++ X=/Applications/Xcode_26.3.0.app
++ '[' -n /Applications/Xcode_26.3.0.app ']'
++ export DEVELOPER_DIR=/Applications/Xcode_26.3.0.app/Contents/Developer
++ DEVELOPER_DIR=/Applications/Xcode_26.3.0.app/Contents/Developer
++ xcodebuild -version
+Xcode 26.3
+Build version 17C529
+++ xcrun simctl list devices available -j
+++ python3 -c '
+import json,sys
+d=json.load(sys.stdin)['\''devices'\''];c=[(r,x['\''name'\''],x['\''udid'\'']) for r in sorted(d) if '\''iOS'\'' in r for x in d[r]]
+for n in('\''iPhone 17'\'','\''iPhone 17 Pro'\'','\''iPhone 16'\'','\''iPhone 16 Pro'\''):
+    m=[x for x in c if x[1]==n]
+    if m: print(m[-1][2]); break'
++ ID=9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041
++ xcrun simctl list devices available
++ grep 9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041
+    iPhone 17 (9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041) (Shutdown) 
++ xcrun simctl boot 9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041
++ date +%T
+13:12:07
++ build
++ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination id=9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041 -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO
