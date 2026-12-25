@@ -12,15 +12,15 @@ for n in('iPhone 17','iPhone 17 Pro','iPhone 16','iPhone 16 Pro'):
     if m: print(m[-1][2]); break")
 xcrun simctl list devices available | grep "$ID"
 xcrun simctl boot "$ID"
-build() { xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination "id=$ID" -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO "$@" > "$OUT/build.log" 2>&1; }
-date +%T; build || build CODE_SIGNING_ALLOWED=NO; B=$?; date +%T
+build() { xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Demo -destination "id=$ID" -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO "$@" > "$OUT/build.log" 2>&1; }
+date +%T; build; B=$?; date +%T
 grep -E "error:|BUILD" "$OUT/build.log" | sort -u | head -30; tail -c 30000 "$OUT/build.log" > "$OUT/b" && mv "$OUT/b" "$OUT/build.log"; [ $B = 0 ] || exit 0
 xcrun simctl bootstatus "$ID" -b | tail -1
 xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl ui "$ID" appearance light
 xcrun simctl io "$ID" recordVideo --codec h264 --force "$OUT/raw.mov" 2> /tmp/rec.txt & R=$!
 until grep -q "Recording started" /tmp/rec.txt; do sleep 0.05; kill -0 $R || break; done; python3 -c "import time;print('DEMO START',time.time())"
-TEST_RUNNER_DEMO_TOUR=1 xcodebuild test-without-building -project Athevia.xcodeproj -scheme Athevia -destination "id=$ID" -derivedDataPath build -parallel-testing-enabled NO -only-testing:AtheviaUITests/DemoTourUITests > "$OUT/test.log" 2>&1
+TEST_RUNNER_DEMO_TOUR=1 xcodebuild test-without-building -project Athevia.xcodeproj -scheme Demo -destination "id=$ID" -derivedDataPath build -parallel-testing-enabled NO -only-testing:AtheviaUITests/DemoTourUITests > "$OUT/test.log" 2>&1
 kill -INT $R; wait $R
 grep -E "DEMO|error:|Test Case|\*\* TEST" "$OUT/test.log"; tail -c 30000 "$OUT/test.log" > "$OUT/b" && mv "$OUT/b" "$OUT/test.log"
 xcrun simctl io "$ID" screenshot "$OUT/last.png"; ls -la "$OUT"
