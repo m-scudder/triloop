@@ -1,0 +1,178 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Athevia.xcodeproj -scheme Demo -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -parallel-testing-enabled NO "-only-testing:AtheviaUITests/DemoTourUITests"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  swift-clocks: https://github.com/pointfreeco/swift-clocks @ 1.1.1
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.7.3
+  xctest-dynamic-overlay: https://github.com/pointfreeco/xctest-dynamic-overlay @ 1.13.1
+  swift-http-types: https://github.com/apple/swift-http-types.git @ 1.8.0
+  Supabase: https://github.com/supabase/supabase-swift @ 2.55.2
+  swift-concurrency-extras: https://github.com/pointfreeco/swift-concurrency-extras @ 1.4.1
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+2026-12-25 13:37:40.927924+0000 AtheviaUITests-Runner[16160:52383] [Default] Running tests...
+objc[16160]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106fac310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109ddc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 13:38:09.428.
+Test Suite 'AtheviaUITests.xctest' started at 2026-12-25 13:38:09.429.
+Test Suite 'DemoTourUITests' started at 2026-12-25 13:38:09.429.
+Test Case '-[AtheviaUITests.DemoTourUITests testMissARun]' started.
+    t =     0.00s Start Test at 2026-12-25 13:38:09.434
+    t =     0.28s Set Up
+2026-12-25 13:38:11.523 xcodebuild[11453:39843] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 13:38:11.524 xcodebuild[11453:39843] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.31s Open com.mayankagarwal.athevia
+    t =     0.31s     Launch com.mayankagarwal.athevia
+    t =    17.76s         Setting up automation session
+    t =    37.35s         Wait for com.mayankagarwal.athevia to idle
+    t =    45.45s Waiting 60.0s for "Home" Button to exist
+    t =    46.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Home" Button`
+    t =    46.49s         Checking existence of `"Home" Button`
+    t =    46.82s Find the Window (First Match)
+DEMO SIZE 1798205936.346909 402.0 874.0
+DEMO HOME 1798205938.856686 0.0 0.0
+    t =    49.43s Find the "Plan" Button
+DEMO TAP 1798205939.000699 158.16666666666669 822.0
+    t =    49.61s Tap "calendar" Button
+    t =    49.61s     Wait for com.mayankagarwal.athevia to idle
+    t =    49.61s     Find the "calendar" Button
+    t =    49.67s     Check for interrupting elements affecting "calendar" Button
+    t =    49.83s     Synthesize event
+    t =    50.33s     Wait for com.mayankagarwal.athevia to idle
+    t =    52.91s Waiting 20.0s for "Workout options" Button to exist
+    t =    53.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Workout options" Button`
+    t =    53.97s         Checking existence of `"Workout options" Button`
+DEMO PLAN 1798205945.799828 0.0 0.0
+    t =    56.37s Find the "Workout options" Button
+DEMO TAP 1798205946.036686 366.0 230.33333333333334
+    t =    56.62s Tap "Workout options" Button
+    t =    56.62s     Wait for com.mayankagarwal.athevia to idle
+    t =    56.62s     Find the "Workout options" Button
+    t =    56.77s     Check for interrupting elements affecting "Workout options" Button
+    t =    56.90s     Synthesize event
+    t =    57.27s     Wait for com.mayankagarwal.athevia to idle
+    t =    57.87s Waiting 10.0s for "Skip Workout" Button to exist
+    t =    58.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Skip Workout" Button`
+    t =    58.92s         Checking existence of `"Skip Workout" Button`
+    t =    60.35s Find the "Skip Workout" Button
+DEMO TAP 1798205949.898817 257.0 287.33333333333337
+    t =    60.47s Tap "forward.end" Button
+    t =    60.47s     Wait for com.mayankagarwal.athevia to idle
+    t =    60.49s     Find the "forward.end" Button
+    t =    60.69s     Check for interrupting elements affecting "forward.end" Button
+    t =    60.80s     Synthesize event
+    t =    61.16s     Wait for com.mayankagarwal.athevia to idle
+    t =    63.89s Waiting 10.0s for "Skip this workout?" StaticText to exist
+    t =    64.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Skip this workout?" StaticText`
+    t =    64.91s         Checking existence of `"Skip this workout?" StaticText`
+    t =    66.13s Find the "Skip Workout" Button
+DEMO TAP 1798205957.011444 201.0 244.33333333333331
+    t =    67.58s Tap "Skip Workout" Button
+    t =    67.58s     Wait for com.mayankagarwal.athevia to idle
+    t =    67.59s     Find the "Skip Workout" Button
+    t =    67.83s     Check for interrupting elements affecting "Skip Workout" Button
+    t =    67.97s     Synthesize event
+    t =    68.29s     Wait for com.mayankagarwal.athevia to idle
+    t =    69.00s Waiting 10.0s for "Skipped" StaticText to exist
+    t =    70.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Skipped" StaticText`
+    t =    70.05s         Checking existence of `"Skipped" StaticText`
+DEMO SKIPPED 1798205961.809828 0.0 0.0
+    t =    72.38s Find the "Home" Button
+DEMO TAP 1798205961.907656 72.5 822.0
+    t =    72.51s Tap "house" Button
+    t =    72.51s     Wait for com.mayankagarwal.athevia to idle
+    t =    72.51s     Find the "house" Button
+    t =    72.63s     Check for interrupting elements affecting "house" Button
+    t =    72.73s     Synthesize event
+    t =    73.11s     Wait for com.mayankagarwal.athevia to idle
+    t =    74.77s Waiting 10.0s for "Training profile" Button to exist
+    t =    75.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Training profile" Button`
+    t =    75.79s         Checking existence of `"Training profile" Button`
+    t =    76.88s Find the "Training profile" Button
+DEMO TAP 1798205966.486493 361.0 84.0
+    t =    77.07s Tap "Training profile" Button
+    t =    77.07s     Wait for com.mayankagarwal.athevia to idle
+    t =    77.08s     Find the "Training profile" Button
+    t =    77.25s     Check for interrupting elements affecting "Training profile" Button
+    t =    77.35s     Synthesize event
+    t =    77.67s     Wait for com.mayankagarwal.athevia to idle
+    t =    79.91s Find the "history.week.4" Button
+    t =    80.35s Find the "history.week.4" Button
+    t =    80.52s Find the "history.week.4" Button
+    t =    80.68s Find the "history.week.4" Button
+    t =    80.79s Find the "history.week.4" Button
+    t =    80.93s Find the "history.week.4" Button
+    t =    81.03s Find the "history.week.4" Button
+    t =    81.14s Find the "history.week.4" Button
+    t =    81.23s Find the "history.week.4" Button
+    t =    82.14s Find the "history.week.4" Button
+DEMO TAP 1798205971.662406 201.0 389.66666666666663
+    t =    82.24s Tap "history.week.4" Button
+    t =    82.24s     Wait for com.mayankagarwal.athevia to idle
+    t =    82.24s     Find the "history.week.4" Button
+    t =    82.31s     Check for interrupting elements affecting "history.week.4" Button
+    t =    82.37s     Synthesize event
+    t =    82.68s     Wait for com.mayankagarwal.athevia to idle
+    t =    83.62s Waiting 10.0s for "Week 4 Analysis" NavigationBar to exist
+    t =    84.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Week 4 Analysis" NavigationBar`
+    t =    84.65s         Checking existence of `"Week 4 Analysis" NavigationBar`
+DEMO ANALYSIS 1798205976.669199 0.0 0.0
+    t =    87.24s Find the "Preview Week 5" Button
+DEMO SWIPE 1798205976.740436 0.0 0.0
+    t =    87.31s Swipe up Target Application 'com.mayankagarwal.athevia'
+    t =    87.31s     Wait for com.mayankagarwal.athevia to idle
+    t =    87.31s     Find the Target Application 'com.mayankagarwal.athevia'
+    t =    87.35s     Check for interrupting elements affecting "Athevia" Application
+    t =    87.41s     Synthesize event
+    t =    87.90s     Wait for com.mayankagarwal.athevia to idle
+    t =    89.08s Find the "Preview Week 5" Button
+    t =    89.32s Find the "Preview Week 5" Button
+    t =    89.42s Find the "Preview Week 5" Button
+    t =    89.53s Find the "Preview Week 5" Button
+    t =    89.72s Find the "Preview Week 5" Button
+    t =    89.81s Find the "Preview Week 5" Button
+    t =    89.93s Find the "Preview Week 5" Button
+    t =    90.06s Find the "Preview Week 5" Button
+    t =    91.70s Find the "Preview Week 5" Button
+DEMO TAP 1798205981.191907 201.0 744.0
+    t =    91.77s Tap "Preview Week 5" Button
+    t =    91.77s     Wait for com.mayankagarwal.athevia to idle
+    t =    91.77s     Find the "Preview Week 5" Button
+    t =    91.83s     Check for interrupting elements affecting "Preview Week 5" Button
+    t =    91.89s     Synthesize event
+    t =    92.20s     Wait for com.mayankagarwal.athevia to idle
+    t =    92.67s Waiting 10.0s for "Week 5 Preview" NavigationBar to exist
+    t =    93.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Week 5 Preview" NavigationBar`
+    t =    93.70s         Checking existence of `"Week 5 Preview" NavigationBar`
+DEMO NEXT 1798205985.754744 0.0 0.0
+    t =    96.33s Swipe up ScrollView (First Match)
+    t =    96.33s     Wait for com.mayankagarwal.athevia to idle
+    t =    96.33s     Find the ScrollView (First Match)
+    t =    96.41s     Check for interrupting elements affecting ScrollView
+    t =    96.47s     Synthesize event
+    t =    97.04s     Wait for com.mayankagarwal.athevia to idle
+DEMO END 1798205990.1483378 0.0 0.0
+    t =   100.73s Tear Down
+Test Case '-[AtheviaUITests.DemoTourUITests testMissARun]' passed (101.578 seconds).
+Test Suite 'DemoTourUITests' passed at 2026-12-25 13:39:51.012.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.578 (101.583) seconds
+Test Suite 'AtheviaUITests.xctest' passed at 2026-12-25 13:39:51.013.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.578 (101.584) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 13:39:51.013.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.578 (101.585) seconds
+2026-12-25 13:39:52.351 xcodebuild[11453:39843] [MT] IDETestOperationsObserverDebug: 245.347 elapsed -- Testing started completed.
+2026-12-25 13:39:52.351 xcodebuild[11453:39843] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 13:39:52.351 xcodebuild[11453:39843] [MT] IDETestOperationsObserverDebug: 245.347 sec, +245.347 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/triloop/triloop/build/Logs/Test/Test-Demo-2026.12.25_13-35-40-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

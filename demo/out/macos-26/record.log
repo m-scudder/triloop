@@ -3,8 +3,8 @@
 + OUT=/Users/runner/work/triloop/triloop/demo/out/macos-26
 + mkdir -p /Users/runner/work/triloop/triloop/demo/out/macos-26
 ++ ls -d /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app /Applications/Xcode_26.2.0.app /Applications/Xcode_26.2.app /Applications/Xcode_26.3.0.app /Applications/Xcode_26.3.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.4.app /Applications/Xcode_26.5.0.app /Applications/Xcode_26.5.app /Applications/Xcode_26.6.0.app /Applications/Xcode_26.6.app
-++ grep -vi beta
 ++ sort -V
+++ grep -vi beta
 ++ tail -1
 + X=/Applications/Xcode_26.6.0.app
 + '[' -n /Applications/Xcode_26.6.0.app ']'
@@ -26,31 +26,139 @@ for n in('\''iPhone 17'\'','\''iPhone 17 Pro'\'','\''iPhone 16'\'','\''iPhone 16
     iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Shutdown) 
 + xcrun simctl boot 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
 + date +%T
-13:12:10
+13:25:48
 + build
-+ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO
-+ build CODE_SIGNING_ALLOWED=NO
-+ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO
-+ B=65
++ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Demo -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO
++ B=0
 + date +%T
-13:22:17
+13:34:38
 + grep -E 'error:|BUILD' /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
 + sort -u
 + head -30
-** TEST BUILD FAILED **
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:290:44: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:290:44: error: Expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:407:40: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:407:40: error: Expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:568:61: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:568:61: error: Expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:15:69: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:15:69: error: Expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:37:69: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:37:69: error: Expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:55:69: error: expected ',' separator
-/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:55:69: error: Expected ',' separator
+** TEST BUILD SUCCEEDED **
 + tail -c 30000 /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
 + mv /Users/runner/work/triloop/triloop/demo/out/macos-26/b /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
-+ '[' 65 = 0 ']'
++ '[' 0 = 0 ']'
++ xcrun simctl bootstatus 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -b
++ tail -1
+
++ xcrun simctl status_bar 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
++ xcrun simctl ui 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE appearance light
++ R=11309
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE recordVideo --codec h264 --force /Users/runner/work/triloop/triloop/demo/out/macos-26/raw.mov
++ grep -q 'Recording started' /tmp/rec.txt
+grep: /tmp/rec.txt: No such file or directory
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ sleep 0.05
++ kill -0 11309
++ grep -q 'Recording started' /tmp/rec.txt
++ python3 -c 'import time;print('\''DEMO START'\'',time.time())'
+DEMO START 1798205725.9699461
++ TEST_RUNNER_DEMO_TOUR=1
++ xcodebuild test-without-building -project Athevia.xcodeproj -scheme Demo -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -parallel-testing-enabled NO -only-testing:AtheviaUITests/DemoTourUITests
++ kill -INT 11309
++ wait 11309
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/triloop/triloop/demo/out/macos-26/raw.mov
++ grep -E 'DEMO|error:|Test Case|\*\* TEST' /Users/runner/work/triloop/triloop/demo/out/macos-26/test.log
+Test Case '-[AtheviaUITests.DemoTourUITests testMissARun]' started.
+DEMO SIZE 1798205936.346909 402.0 874.0
+DEMO HOME 1798205938.856686 0.0 0.0
+DEMO TAP 1798205939.000699 158.16666666666669 822.0
+DEMO PLAN 1798205945.799828 0.0 0.0
+DEMO TAP 1798205946.036686 366.0 230.33333333333334
+DEMO TAP 1798205949.898817 257.0 287.33333333333337
+DEMO TAP 1798205957.011444 201.0 244.33333333333331
+DEMO SKIPPED 1798205961.809828 0.0 0.0
+DEMO TAP 1798205961.907656 72.5 822.0
+DEMO TAP 1798205966.486493 361.0 84.0
+DEMO TAP 1798205971.662406 201.0 389.66666666666663
+DEMO ANALYSIS 1798205976.669199 0.0 0.0
+DEMO SWIPE 1798205976.740436 0.0 0.0
+DEMO TAP 1798205981.191907 201.0 744.0
+DEMO NEXT 1798205985.754744 0.0 0.0
+DEMO END 1798205990.1483378 0.0 0.0
+Test Case '-[AtheviaUITests.DemoTourUITests testMissARun]' passed (101.578 seconds).
+** TEST EXECUTE SUCCEEDED **
++ tail -c 30000 /Users/runner/work/triloop/triloop/demo/out/macos-26/test.log
++ mv /Users/runner/work/triloop/triloop/demo/out/macos-26/b /Users/runner/work/triloop/triloop/demo/out/macos-26/test.log
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot /Users/runner/work/triloop/triloop/demo/out/macos-26/last.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 2454127B-CFA4-4C2C-ACBF-AA1AEB67BB5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/triloop/triloop/demo/out/macos-26/last.png
++ ls -la /Users/runner/work/triloop/triloop/demo/out/macos-26
+total 47288
+drwxr-xr-x  7 runner  staff       224 Dec 25 13:39 .
+drwxr-xr-x  3 runner  staff        96 Dec 25 13:25 ..
+-rw-r--r--  1 runner  staff     30000 Dec 25 13:34 build.log
+-rw-r--r--@ 1 runner  staff   3165100 Dec 25 13:39 last.png
+-rw-r--r--@ 1 runner  staff  20486932 Dec 25 13:39 raw.mov
+-rw-r--r--  1 runner  staff      6463 Dec 25 13:39 record.log
+-rw-r--r--  1 runner  staff     11549 Dec 25 13:39 test.log
 + exit 0
