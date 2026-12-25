@@ -1,0 +1,56 @@
+++ dirname ./demo/record.sh
++ cd ./demo/..
++ OUT=/Users/runner/work/triloop/triloop/demo/out/macos-26
++ mkdir -p /Users/runner/work/triloop/triloop/demo/out/macos-26
+++ ls -d /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app /Applications/Xcode_26.2.0.app /Applications/Xcode_26.2.app /Applications/Xcode_26.3.0.app /Applications/Xcode_26.3.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.4.app /Applications/Xcode_26.5.0.app /Applications/Xcode_26.5.app /Applications/Xcode_26.6.0.app /Applications/Xcode_26.6.app
+++ grep -vi beta
+++ sort -V
+++ tail -1
++ X=/Applications/Xcode_26.6.0.app
++ '[' -n /Applications/Xcode_26.6.0.app ']'
++ export DEVELOPER_DIR=/Applications/Xcode_26.6.0.app/Contents/Developer
++ DEVELOPER_DIR=/Applications/Xcode_26.6.0.app/Contents/Developer
++ xcodebuild -version
+Xcode 26.6
+Build version 17F113
+++ xcrun simctl list devices available -j
+++ python3 -c '
+import json,sys
+d=json.load(sys.stdin)['\''devices'\''];c=[(r,x['\''name'\''],x['\''udid'\'']) for r in sorted(d) if '\''iOS'\'' in r for x in d[r]]
+for n in('\''iPhone 17'\'','\''iPhone 17 Pro'\'','\''iPhone 16'\'','\''iPhone 16 Pro'\''):
+    m=[x for x in c if x[1]==n]
+    if m: print(m[-1][2]); break'
++ ID=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ xcrun simctl list devices available
++ grep 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+    iPhone 17 (2842ADE0-EA39-4B18-B79F-3874B9EB5ECE) (Shutdown) 
++ xcrun simctl boot 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ date +%T
+13:12:10
++ build
++ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO
++ build CODE_SIGNING_ALLOWED=NO
++ xcodebuild build-for-testing -project Athevia.xcodeproj -scheme Athevia -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO
++ B=65
++ date +%T
+13:22:17
++ grep -E 'error:|BUILD' /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
++ sort -u
++ head -30
+** TEST BUILD FAILED **
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:290:44: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:290:44: error: Expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:407:40: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:407:40: error: Expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:568:61: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/FinalPhaseCorrectnessTests.swift:568:61: error: Expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:15:69: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:15:69: error: Expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:37:69: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:37:69: error: Expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:55:69: error: expected ',' separator
+/Users/runner/work/triloop/triloop/AtheviaTests/MultisportTrainingTests.swift:55:69: error: Expected ',' separator
++ tail -c 30000 /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
++ mv /Users/runner/work/triloop/triloop/demo/out/macos-26/b /Users/runner/work/triloop/triloop/demo/out/macos-26/build.log
++ '[' 65 = 0 ']'
++ exit 0
