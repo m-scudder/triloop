@@ -1,0 +1,12 @@
+{
+  "name": "athevia-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "python3 -m http.server 8000 --directory docs",
+    "deploy": "cf deploy ./docs"
+  },
+  "devDependencies": {
+    "cf": "^1.4.0"
+  }
+}
