@@ -1,0 +1,32 @@
+name: Demo recording
+# Films Athevia in the iPhone Simulator with a made-up athlete. Runs only from the demo-recording branch.
+on:
+  push:
+    branches: [demo-recording]
+    paths-ignore: ['demo/out/**']
+permissions:
+  contents: write
+concurrency:
+  group: demo-recording
+  cancel-in-progress: true
+jobs:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Film it
+        run: |
+          mkdir -p demo/out/${{ matrix.os }}
+          ./demo/record.sh ${{ matrix.os }} > demo/out/${{ matrix.os }}/record.log 2>&1
+      - name: Save the recording on this branch
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -f demo/out && git commit -m "Demo recording output (${{ matrix.os }})"
+          for i in 1 2 3; do git pull --rebase origin demo-recording && git push origin HEAD:demo-recording && break; sleep 5; done
