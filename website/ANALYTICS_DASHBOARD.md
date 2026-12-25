@@ -1,6 +1,6 @@
 # Athevia Analytics Dashboard
 
-The private dashboard lives at `/dashboard/` and is mirrored into `docs/dashboard/` for GitHub Pages.
+The private dashboard lives at `/dashboard/` and is served from `docs/dashboard/`.
 
 ## Current architecture
 
@@ -84,7 +84,7 @@ Website:
 - `assets/dashboard.js`
 - `assets/dashboard-provider.js`
 - `assets/dashboard.css`
-- mirrored `docs/` copies for GitHub Pages
+- mirrored `docs/` copies, which Cloudflare serves
 
 App/backend:
 
