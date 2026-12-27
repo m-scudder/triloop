@@ -42,9 +42,9 @@ npm run deploy
 
 Pushing to `main` deploys the site: Cloudflare runs `npm run deploy`. The Worker's root directory is `website`, and its build watch path is `website/*`, so changes to the app don't redeploy the site. `npx cf auth login` is only needed to deploy by hand.
 
-### Old GitHub Pages address
+### Old website repository
 
-The retired `athevia-website` repository still publishes an old copy at `https://m-scudder.github.io/athevia-website/`. Delete that repository once the privacy and support URLs in App Store Connect use `athevia.whomayank.com`. The app has no links to the old address, and the dashboard's server code accepts only the new one.
+The site used to live in the `athevia-website` repository, which is now archived and keeps the site's earlier commit history. Nothing deploys from it. It published to `https://m-scudder.github.io/athevia-website/`, and that old copy may stay online until GitHub Pages is turned off there. App Store Connect uses the `athevia.whomayank.com` privacy and support URLs, the app has no links to the old address, and the dashboard's server code accepts only the new one.
 
 ## Content and screenshots
 
