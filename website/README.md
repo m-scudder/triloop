@@ -42,10 +42,6 @@ npm run deploy
 
 Pushing to `main` deploys the site: Cloudflare runs `npm run deploy`. The Worker's root directory is `website`, and its build watch path is `website/*`, so changes to the app don't redeploy the site. `npx cf auth login` is only needed to deploy by hand.
 
-### Old website repository
-
-The site used to live in the `athevia-website` repository, which is now archived and keeps the site's earlier commit history. Nothing deploys from it. It published to `https://m-scudder.github.io/athevia-website/`, and that old copy may stay online until GitHub Pages is turned off there. App Store Connect uses the `athevia.whomayank.com` privacy and support URLs, the app has no links to the old address, and the dashboard's server code accepts only the new one.
-
 ## Content and screenshots
 
 The homepage is `index.html`, with its styles and script inside, and `assets/scene.js`, the 3D coast (three.js r158). `assets/poster.jpg` and `assets/dawn.jpg` are stills of the coast, for browsers without 3D and for the last section. `assets/app-*.jpg` are simulator screenshots in the Night Ink look. `assets/og.jpg` is the link preview. Privacy, support and 404 use `assets/styles.css`. The Archivo font is self-hosted in `assets/fonts/`.
