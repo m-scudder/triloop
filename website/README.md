@@ -4,7 +4,7 @@ Public marketing and support website for Athevia — adaptive training for runni
 
 ## Pages
 
-- `/` — one-screen landing page with an interactive 3D week
+- `/` — homepage: the training week as a route along a 3D coast
 - `/privacy/` — privacy policy for App Store Connect
 - `/support/` — public support page for App Store Connect
 - `/dashboard/` — private authenticated analytics dashboard backed by Supabase
@@ -17,7 +17,7 @@ Set `STORE` near the end of `index.html` (and its copy in `docs/index.html`):
 const STORE='',
 ```
 
-While it is empty, the page shows Athevia as coming soon and collects launch emails. At launch, set it to `https://apps.apple.com/app/id6814065390`: the form becomes a "Download on the App Store" button.
+While it is empty, the page shows Athevia as coming soon and collects launch emails. At launch, set it to `https://apps.apple.com/app/id6814065390`: both forms become "Download on the App Store" buttons.
 
 ## Launch waitlist
 
@@ -48,7 +48,7 @@ The retired `athevia-website` repository still publishes an old copy at `https:/
 
 ## Content and screenshots
 
-The homepage is one file, `index.html`, with its styles and script inside. It also uses `assets/three.min.js` (three.js r158), `assets/machine.webp` (a still picture for browsers without 3D) and `assets/og.jpg` (link preview). Privacy, support and 404 use `assets/styles.css`. The Archivo font is self-hosted in `assets/fonts/`.
+The homepage is `index.html`, with its styles and script inside, and `assets/scene.js`, the 3D coast (three.js r158). `assets/poster.jpg` and `assets/dawn.jpg` are stills of the coast, for browsers without 3D and for the last section. `assets/app-*.jpg` are simulator screenshots in the Night Ink look. `assets/og.jpg` is the link preview. Privacy, support and 404 use `assets/styles.css`. The Archivo font is self-hosted in `assets/fonts/`.
 
 The week on the page is a real first week from the app. A missed session holds that sport for the next week, as `WeeklyAnalyser` does in the app, and the others can move up.
 
